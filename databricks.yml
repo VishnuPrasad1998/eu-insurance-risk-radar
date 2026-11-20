@@ -16,7 +16,7 @@ variables:
     description: Databricks Runtime key for job clusters
   node_type:
     description: VM size (free trial = 4 vCPUs total)
-    default: Standard_D4s_v5
+    default: Standard_DC4as_v5
   owner_user:
     description: Your Databricks login; jobs run as you, you get CAN_MANAGE
 
