@@ -1,1 +1,32 @@
+bundle:
+  name: eu-insurance-risk-radar
 
+include:
+  - resources/*.yml
+
+variables:
+  storage_account:
+    description: ADLS Gen2 account name (CI sets BUNDLE_VAR_storage_account)
+  storage_credential:
+    description: Unity Catalog storage credential name
+  catalog:
+    description: Unity Catalog catalog
+    default: risk_radar
+  spark_version:
+    description: Databricks Runtime key for job clusters
+  node_type:
+    description: VM size (free trial = 4 vCPUs total)
+    default: Standard_D4ds_v5
+  owner_user:
+    description: Your Databricks login; jobs run as you, you get CAN_MANAGE
+
+run_as:
+  user_name: ${var.owner_user}
+
+permissions:
+  - level: CAN_MANAGE
+    user_name: ${var.owner_user}
+
+targets:
+  prod:
+    default: true
