@@ -88,3 +88,11 @@ resources:
           min_retry_interval_millis: 60000
           notebook_task:
             notebook_path: ../src/notebooks/21_silver_eurostat.ipynb
+        - task_key: silver_eiopa
+          depends_on:
+            - task_key: bronze_csv
+          job_cluster_key: single_node
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          notebook_task:
+            notebook_path: ../src/notebooks/22_silver_eiopa.ipynb
