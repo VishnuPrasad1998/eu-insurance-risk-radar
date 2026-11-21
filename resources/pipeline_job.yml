@@ -28,7 +28,7 @@ resources:
               spark.databricks.cluster.profile: singleNode
             custom_tags:
               ResourceClass: SingleNode
-            tasks:
+      tasks:
         - task_key: setup_catalog
           job_cluster_key: single_node
           notebook_task:
@@ -57,4 +57,3 @@ resources:
           min_retry_interval_millis: 60000
           notebook_task:
             notebook_path: ../src/notebooks/12_bronze_excel.ipynb
-        
