@@ -91,3 +91,49 @@ def ingest_csv(spark: SparkSession, cfg: Config, src: CsvSource) -> dict:
     _, table, chk = targets(cfg, src)
     rows = write_bronze(spark, add_lineage(read_raw(spark, cfg, src)), table, chk)
     return {"table": table, "rows": rows}
+
+# ---------------------------------------------------------------- whole-file sources (JSON now; XLSX/ZIP/PDF later)
+@dataclass(frozen=True)
+class FileSource:
+    table: str                # bronze table name
+    folder: str               # folder under landing/raw
+    file_glob: str            # file name filter inside that folder
+    as_text: bool = False     # True: decode bytes to UTF-8 text (JSON); False: keep raw bytes
+
+
+JSON_SOURCES = [
+    FileSource("eurostat_gdp", "eurostat", "eurostat_gdp.json", as_text=True),
+    FileSource("eurostat_population", "eurostat", "eurostat_population.json", as_text=True),
+    FileSource("eurostat_gdp_deflator", "eurostat", "eurostat_gdp_deflator.json", as_text=True),
+]
+
+
+def read_files(spark: SparkSession, cfg: Config, src: FileSource) -> DataFrame:
+    """Auto Loader in binaryFile mode: one row per file (path, modificationTime, length, content)."""
+    folder, _, chk = targets(cfg, src)
+    return (spark.readStream.format("cloudFiles")
+            .option("cloudFiles.format", "binaryFile")
+            .option("cloudFiles.schemaLocation", f"{chk}/schema")
+            .option("pathGlobFilter", src.file_glob)
+            .load(folder))
+
+
+def add_file_lineage(raw: DataFrame, as_text: bool) -> DataFrame:
+    """Keep the file content (as text or bytes) plus file metadata and lineage."""
+    body = (F.decode(F.col("content"), "UTF-8").alias("json_text") if as_text
+            else F.col("content").alias("file_content"))
+    return raw.select(
+        body,
+        F.col("length").alias("file_size_bytes"),
+        F.col("modificationTime").alias("file_modified_at"),
+        F.col("path").alias("_source_file"),
+        F.current_timestamp().alias("_ingested_at"),
+        F.to_date(F.regexp_extract(F.col("path"), r"ingest_date=(\d{4}-\d{2}-\d{2})", 1)).alias("_ingest_date"),
+    )
+
+
+def ingest_file(spark: SparkSession, cfg: Config, src: FileSource) -> dict:
+    """All steps for one whole-file source."""
+    _, table, chk = targets(cfg, src)
+    rows = write_bronze(spark, add_file_lineage(read_files(spark, cfg, src), src.as_text), table, chk)
+    return {"table": table, "rows": rows}
