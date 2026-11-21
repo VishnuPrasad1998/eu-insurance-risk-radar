@@ -4,18 +4,17 @@ Why a cell dump: these workbooks have titles, merged headers and many sheets, so
 table schema fits. Bronze keeps every cell with its address; silver picks the cells it needs.
 """
 import hashlib
-import re
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
 import pandas as pd
 from pyspark.sql import DataFrame, SparkSession
 
 from riskradar.config import Config
 from riskradar.excel_cells import content_sha256, dump
+from riskradar.landing import parse_landing_path
 
 EXCEL_GLOB = "*.{xlsx,xlsb,zip}"                       # leaf file names only; CSV/JSON/PDF have their own streams
 MEMBER_FILTER = {"eiopa_rfr": "*_Term_Structures.xlsx"}  # other sources: every tabular member ("*")
-_PATH = re.compile(r"/raw/([^/]+)/ingest_date=(\d{4}-\d{2}-\d{2})/([^/]+)$")
 
 CELL_COLS = ["source", "file_name", "member", "sheet", "row_idx", "col_idx", "value", "value_type",
              "content_sha256", "_source_file", "_ingest_date", "_ingested_at"]
@@ -34,14 +33,6 @@ def excel_targets(cfg: Config) -> tuple[str, str, str]:
     return (f"{cfg.catalog}.bronze.excel_files",
             f"{cfg.catalog}.bronze.excel_cells",
             f"{cfg.checkpoint_volume}/bronze/excel")
-
-
-def parse_landing_path(path: str) -> tuple[str, date, str]:
-    """'.../raw/eiopa_fsr/ingest_date=2026-11-21/x.xlsb' -> ('eiopa_fsr', date(2026, 11, 21), 'x.xlsb')."""
-    m = _PATH.search(path)
-    if not m:
-        raise ValueError(f"Unexpected landing path: {path}")
-    return m.group(1), date.fromisoformat(m.group(2)), m.group(3)
 
 
 def dump_file(path: str, data: bytes):

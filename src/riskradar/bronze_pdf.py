@@ -5,7 +5,7 @@ from datetime import datetime, timezone
 import pandas as pd
 from pyspark.sql import DataFrame, SparkSession
 
-from riskradar.bronze_excel import parse_landing_path
+from riskradar.landing import parse_landing_path
 from riskradar.config import Config
 from riskradar.pdf_pages import pages, pdf_info
 
