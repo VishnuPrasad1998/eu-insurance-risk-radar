@@ -14,6 +14,7 @@ data/
 *.xlsb
 *.zip
 *.parquet
+*.pdf
 
 # --- keys ---
 *.pem
