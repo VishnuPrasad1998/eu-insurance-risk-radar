@@ -1,0 +1,43 @@
+resources:
+  jobs:
+    riskradar_pipeline:
+      name: rr-pipeline
+      max_concurrent_runs: 1
+      parameters:
+        - name: env
+          default: ${bundle.target}
+        - name: storage_account
+          default: ${var.storage_account}
+        - name: storage_credential
+          default: ${var.storage_credential}
+        - name: catalog
+          default: ${var.catalog}
+        - name: landing_container
+          default: landing
+        - name: lake_container
+          default: lake
+      job_clusters:
+        - job_cluster_key: single_node
+          new_cluster:
+            spark_version: ${var.spark_version}
+            node_type_id: ${var.node_type}
+            num_workers: 0
+            data_security_mode: SINGLE_USER
+            spark_conf:
+              spark.master: "local[*, 4]"
+              spark.databricks.cluster.profile: singleNode
+            custom_tags:
+              ResourceClass: SingleNode
+      tasks:
+        - task_key: setup_catalog
+          job_cluster_key: single_node
+          notebook_task:
+            notebook_path: ../src/notebooks/00_setup_catalog.ipynb
+        - task_key: bronze_csv
+          depends_on:
+            - task_key: setup_catalog
+          job_cluster_key: single_node
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          notebook_task:
+            notebook_path: ../src/notebooks/10_bronze_csv.ipynb
