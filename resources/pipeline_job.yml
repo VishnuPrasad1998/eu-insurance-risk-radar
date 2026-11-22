@@ -96,3 +96,20 @@ resources:
           min_retry_interval_millis: 60000
           notebook_task:
             notebook_path: ../src/notebooks/22_silver_eiopa.ipynb
+        - task_key: silver_rfr
+          depends_on:
+            - task_key: bronze_excel
+          job_cluster_key: single_node
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          notebook_task:
+            notebook_path: ../src/notebooks/23_silver_rfr.ipynb
+        - task_key: silver_climate
+          depends_on:
+            - task_key: bronze_excel
+            - task_key: silver_eiopa
+          job_cluster_key: single_node
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          notebook_task:
+            notebook_path: ../src/notebooks/24_silver_climate.ipynb
