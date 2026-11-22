@@ -163,3 +163,9 @@ resources:
           job_cluster_key: single_node
           notebook_task:
             notebook_path: ../src/notebooks/41_genai_embed.ipynb
+        - task_key: genai_themes
+          depends_on:
+            - task_key: genai_chunks
+          job_cluster_key: single_node
+          notebook_task:
+            notebook_path: ../src/notebooks/43_genai_themes.ipynb

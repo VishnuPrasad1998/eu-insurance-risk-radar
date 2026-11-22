@@ -1,5 +1,6 @@
-"""GenAI layer, part 2: embeddings for genai.doc_chunk, theme extraction into genai.theme_extraction_raw,
-and the evaluation used to choose the extraction model (Doc 1 section 11).
+"""GenAI layer, parts 2 and 3 (Doc 1 section 11):
+  embeddings for genai.doc_chunk, theme extraction into genai.theme_extraction_raw (3 open-weight models),
+  the evaluation used in the model comparison, and gold.fact_risk_theme (2-of-3 vote, every quote verified).
 
 All model calls go through ai_query to Databricks-hosted endpoints (pay-per-token). Results are collected to
 the driver first (355 chunks at most) and then MERGEd, so a model is called exactly once per row and a
@@ -13,10 +14,15 @@ import pandas as pd
 from pyspark.sql import DataFrame, SparkSession, functions as F
 
 from riskradar.config import Config
-from riskradar.themes import PROMPT_VERSION, build_prompt, response_format, validate
+from riskradar.dq import Check, run_checks
+from riskradar.gold_common import gold, sync
+from riskradar.themes import PROMPT_VERSION, build_prompt, consensus, response_format, to_page_rows, validate
 
 EMBED_MODEL = "databricks-gte-large-en"          # 1,024 dimensions; vectors are not normalised -> cosine below
 MAX_TOKENS = 2000                                # room for reasoning models (gpt-oss) before the JSON answer
+MODELS = ["databricks-qwen35-122b-a10b",          # order = priority: tie-break for severity and source of the quote
+          "databricks-gpt-oss-120b",
+          "databricks-meta-llama-3-3-70b-instruct"]
 
 RAW_DDL = """
 CREATE TABLE IF NOT EXISTS {table} (
@@ -82,7 +88,7 @@ SELECT c.chunk_id, c.page_start AS page, left(c.chunk_text, 200) AS snippet,
        / (sqrt(aggregate(c.embedding, 0D, (acc, x) -> acc + x * x)) * sqrt(aggregate(q.v, 0D, (acc, x) -> acc + x * x)))
          AS cosine
 FROM {table} c CROSS JOIN q
-WHERE c.embedding IS NOT NULL
+WHERE c.embedding IS NOT NULL AND c.content_kind = 'text'
 ORDER BY cosine DESC
 LIMIT {k}
 """
@@ -124,6 +130,8 @@ def sample_chunks(spark: SparkSession, cfg: Config, n: int = 20, doc_id: str = "
 
 def extract(spark: SparkSession, cfg: Config, chunks: DataFrame, model: str, run_id: str) -> dict:
     """Call one model on the given chunks and store the raw answers. Same run_id + model -> rows are replaced."""
+    if chunks.isEmpty():
+        return {"model": model, "rows": 0, "seconds": 0.0, "endpoint_errors": 0}
     th = themes(spark, cfg)
     sql = EXTRACT_SQL.format(model=_lit_kw(model), prompt=_lit_kw(build_prompt(th)),
                              fmt=_lit_kw(response_format([t["theme_key"] for t in th])), max_tokens=MAX_TOKENS)
@@ -141,15 +149,31 @@ def extract(spark: SparkSession, cfg: Config, chunks: DataFrame, model: str, run
             "endpoint_errors": sum(1 for d in data if d[6])}
 
 
+def pending_chunks(spark: SparkSession, cfg: Config, model: str, run_id: str = PROMPT_VERSION) -> DataFrame:
+    """'text' chunks this model has no good answer for yet in this run (new, changed, or an endpoint error)."""
+    todo = spark.table(chunk_table(cfg)).where(F.col("content_kind") == "text")
+    if not spark.catalog.tableExists(raw_table(cfg)):
+        return todo
+    done = (spark.table(raw_table(cfg))
+            .where((F.col("run_id") == run_id) & (F.col("model") == model) & F.col("error_message").isNull())
+            .select("chunk_id", "chunk_sha256"))
+    return todo.join(done, ["chunk_id", "chunk_sha256"], "left_anti")
+
+
+def extract_missing(spark: SparkSession, cfg: Config, run_id: str = PROMPT_VERSION) -> list[dict]:
+    """The production run: every model only sees chunks it has not answered yet. Unchanged day -> no calls."""
+    return [extract(spark, cfg, pending_chunks(spark, cfg, m, run_id), m, run_id) for m in MODELS]
+
+
 # ----------------------------------------------------------------------------------------------- evaluation
 def validated(spark: SparkSession, cfg: Config, run_id: str) -> pd.DataFrame:
     """Every raw answer of a run, validated in Python: one row per model x chunk with rows and reasons."""
     keys = {t["theme_key"] for t in themes(spark, cfg)}
     countries = {r.country_key for r in spark.table(f"{cfg.catalog}.gold.dim_country").select("country_key").collect()}
     raw = (spark.table(raw_table(cfg)).where(F.col("run_id") == run_id).alias("r")
-           .join(spark.table(chunk_table(cfg)).alias("c"), "chunk_id")
-           .select("r.model", "chunk_id", "c.page_start", "c.chunk_text", "r.response", "r.error_message",
-                   "r.run_seconds").toPandas())
+           .join(spark.table(chunk_table(cfg)).alias("c"), ["chunk_id", "chunk_sha256"])   # answers on current text
+           .select("r.model", "chunk_id", "c.doc_id", "c.page_start", "c.chunk_text", "r.response",
+                   "r.error_message", "r.run_seconds").toPandas())
     out = []
     for r in raw.to_dict("records"):
         rows, reasons = validate(r["response"], r["chunk_text"], keys, countries)
@@ -195,3 +219,69 @@ def agreement(v: pd.DataFrame) -> pd.DataFrame:
              for c in common]
         recs.append({"model_a": a, "model_b": b, "chunks": len(common), "mean_jaccard": round(sum(j) / len(j), 3)})
     return pd.DataFrame(recs)
+
+
+# ------------------------------------------------------------------------------------------- gold fact table
+FACT_COLS = ["doc_id", "page_no", "theme_key", "country_key", "severity", "severity_rank", "evidence", "chunk_id",
+             "n_chunks", "votes", "models"]
+FACT_SCHEMA = ("doc_id STRING, page_no INT, theme_key STRING, country_key STRING, severity STRING, severity_rank INT, "
+               "evidence STRING, chunk_id STRING, n_chunks INT, votes INT, models STRING")
+
+
+def fact_ddl(cfg: Config) -> str:
+    c = cfg.catalog
+    fk = lambda col, dim: (f"CONSTRAINT fact_risk_theme_{col}_fk FOREIGN KEY ({col}) "
+                           f"REFERENCES {c}.gold.{dim} ({col})")
+    return f"""
+CREATE TABLE IF NOT EXISTS {{table}} (
+  doc_id STRING NOT NULL, page_no INT NOT NULL COMMENT 'PDF page of the evidence',
+  theme_key STRING NOT NULL, country_key STRING NOT NULL COMMENT 'EEA when the passage names no country',
+  severity STRING COMMENT 'low / medium / high (majority of the voting models)', severity_rank INT COMMENT '1 / 2 / 3',
+  evidence STRING COMMENT 'Quote from the page, verified word for word against the chunk',
+  chunk_id STRING COMMENT 'genai.doc_chunk the evidence comes from', n_chunks INT COMMENT 'Chunks of this page with the theme',
+  votes INT COMMENT 'Models that found the theme (2 or 3)', models STRING COMMENT 'Voting models, priority order',
+  prompt_version STRING, _row_hash STRING, _loaded_at TIMESTAMP,
+  CONSTRAINT fact_risk_theme_pk PRIMARY KEY (doc_id, page_no, theme_key, country_key),
+  {fk('doc_id', 'dim_document')}, {fk('theme_key', 'dim_risk_theme')}, {fk('country_key', 'dim_country')}
+) COMMENT 'Risk themes EIOPA discusses, per document page (GenAI, 2-of-3 vote of open-weight models)'"""
+
+
+FACT_KEYS = ["doc_id", "page_no", "theme_key", "country_key"]
+
+
+def build_fact(spark: SparkSession, cfg: Config, run_id: str = PROMPT_VERSION) -> DataFrame:
+    """Validate every answer, vote per chunk, then collapse overlapping chunks to one row per page."""
+    v = validated(spark, cfg, run_id)
+    v = v[v["model"].isin(MODELS)]
+    chunk_rows = []
+    for cid, g in v.groupby("chunk_id"):
+        for r in consensus(dict(zip(g["model"], g["valid_rows"])), MODELS):
+            chunk_rows.append({**r, "doc_id": g["doc_id"].iloc[0], "page_no": int(g["page_start"].iloc[0]),
+                               "chunk_id": cid})
+    pdf = pd.DataFrame(to_page_rows(chunk_rows), columns=FACT_COLS)
+    return spark.createDataFrame(pdf, FACT_SCHEMA).withColumn("prompt_version", F.lit(run_id))
+
+
+def fact_checks(cfg: Config) -> list[Check]:
+    g = f"{cfg.catalog}.gold"
+    return [
+        Check("pk_unique", "SELECT count(*) - count(DISTINCT doc_id, page_no, theme_key, country_key) FROM {t}"),
+        Check("fk_doc_id", f"SELECT count(*) FROM {{t}} f LEFT ANTI JOIN {g}.dim_document d USING (doc_id)"),
+        Check("fk_theme_key", f"SELECT count(*) FROM {{t}} f LEFT ANTI JOIN {g}.dim_risk_theme d USING (theme_key)"),
+        Check("fk_country_key", f"SELECT count(*) FROM {{t}} f LEFT ANTI JOIN {g}.dim_country d USING (country_key)"),
+        Check("page_inside_document", f"SELECT count(*) FROM {{t}} f JOIN {g}.dim_document d USING (doc_id) "
+              f"WHERE f.page_no NOT BETWEEN 1 AND d.n_pages"),
+        Check("evidence_verbatim_in_chunk", f"SELECT count(*) FROM {{t}} f JOIN {chunk_table(cfg)} c USING (chunk_id) "
+              f"WHERE instr(regexp_replace(c.chunk_text, '\\\\s+', ' '), f.evidence) = 0"),
+        Check("at_least_two_votes", "SELECT count(*) FROM {t} WHERE votes < 2"),
+        Check("severity_valid", "SELECT count(*) FROM {t} WHERE severity NOT IN ('low', 'medium', 'high') "
+              "OR severity_rank <> CASE severity WHEN 'low' THEN 1 WHEN 'medium' THEN 2 ELSE 3 END"),
+        Check("themes_found", "SELECT CASE WHEN count(DISTINCT theme_key) >= 5 THEN 0 ELSE 1 END FROM {t}", 0, "warn"),
+    ]
+
+
+def run_fact(spark: SparkSession, cfg: Config, run_id: str = PROMPT_VERSION) -> tuple[dict, list[dict]]:
+    """Build, sync (insert / update / delete) and check gold.fact_risk_theme. Returns (MERGE counts, check results)."""
+    t = gold(cfg, "fact_risk_theme")
+    counts = sync(spark, build_fact(spark, cfg, run_id), t, FACT_KEYS, fact_ddl(cfg))
+    return counts, run_checks(spark, cfg, t, fact_checks(cfg))

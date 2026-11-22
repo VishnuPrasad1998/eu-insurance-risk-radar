@@ -4,11 +4,12 @@ One row per chunk. Chunks never cross a page (page_start = page_end) and are exa
 silver.doc_page.text_clean, so every later citation points to one page and every evidence quote can be
 checked verbatim. `embedding` is created empty here and filled in GA2; a chunk whose text changes gets
 its embedding reset to NULL by the MERGE, so a stale vector can never survive a text change.
+content_kind (GA3) marks tables of contents and chart-only chunks; only 'text' chunks go to the LLM and to search.
 """
 import pandas as pd
 from pyspark.sql import DataFrame, SparkSession, functions as F
 
-from riskradar.chunking import MIN_CHARS, OVERLAP, SIZE, chunk_id, chunk_page, sha
+from riskradar.chunking import MIN_CHARS, OVERLAP, SIZE, chunk_id, chunk_page, content_kind, sha
 from riskradar.config import Config
 from riskradar.dq import Check, run_checks
 
@@ -26,6 +27,7 @@ CREATE TABLE IF NOT EXISTS {table} (
   char_count INT,
   chunk_sha256 STRING COMMENT 'sha256 of chunk_text',
   chunker STRING COMMENT 'Chunking parameters, e.g. page/1200/200',
+  content_kind STRING COMMENT 'text, toc (table of contents) or little_text (charts, captions); only text is used by the LLM',
   embedding ARRAY<FLOAT> COMMENT 'Filled in GA2; NULL until then or after the chunk text changed',
   embedding_model STRING,
   _row_hash STRING, _loaded_at TIMESTAMP,
@@ -34,14 +36,19 @@ CREATE TABLE IF NOT EXISTS {table} (
 COMMENT 'PDF text chunks for retrieval and theme extraction (GenAI layer)'"""
 
 COLS = ["chunk_id", "doc_id", "file_name", "page_start", "page_end", "chunk_no", "char_start", "char_end",
-        "chunk_text", "char_count", "chunk_sha256", "chunker"]
+        "chunk_text", "char_count", "chunk_sha256", "chunker", "content_kind"]
 SCHEMA = ("chunk_id STRING, doc_id STRING, file_name STRING, page_start INT, page_end INT, chunk_no INT, "
-          "char_start INT, char_end INT, chunk_text STRING, char_count INT, chunk_sha256 STRING, chunker STRING")
+          "char_start INT, char_end INT, chunk_text STRING, char_count INT, chunk_sha256 STRING, chunker STRING, "
+          "content_kind STRING")
+KEEP_EMBEDDING = ", ".join(f"t.{c} = s.{c}" for c in COLS + ["_row_hash", "_loaded_at"])
 
+# Same text (sha) but other metadata changed -> update everything except the embedding.
+# Text changed -> update everything, which resets the embedding to NULL (the source carries NULL).
 MERGE_SQL = """
 MERGE INTO {target} AS t
 USING {{source}} AS s
 ON t.chunk_id = s.chunk_id
+WHEN MATCHED AND t._row_hash <> s._row_hash AND t.chunk_sha256 = s.chunk_sha256 THEN UPDATE SET """ + KEEP_EMBEDDING + """
 WHEN MATCHED AND t._row_hash <> s._row_hash THEN UPDATE SET *
 WHEN NOT MATCHED THEN INSERT *
 WHEN NOT MATCHED BY SOURCE THEN DELETE
@@ -62,11 +69,12 @@ def build(spark: SparkSession, cfg: Config, size: int = SIZE, overlap: int = OVE
     for r in pages.to_dict("records"):                      # 129 pages: plain Python on the driver
         for n, start, end, body in chunk_page(r["text_clean"], size, overlap, MIN_CHARS):
             rows.append((chunk_id(r["doc_id"], r["page_num"], n), r["doc_id"], r["file_name"], r["page_num"],
-                         r["page_num"], n, start, end, body, len(body), sha(body), chunker))
+                         r["page_num"], n, start, end, body, len(body), sha(body), chunker, content_kind(body)))
     df = spark.createDataFrame(pd.DataFrame(rows, columns=COLS), SCHEMA)
     return (df.withColumn("embedding", F.lit(None).cast("array<float>"))
               .withColumn("embedding_model", F.lit(None).cast("string"))
-              .withColumn("_row_hash", F.sha2(F.concat_ws("|", "chunk_sha256", "chunker", "char_start"), 256))
+              .withColumn("_row_hash", F.sha2(F.concat_ws("|", "chunk_sha256", "chunker", "char_start",
+                                                         "content_kind"), 256))
               .withColumn("_loaded_at", F.current_timestamp()))
 
 
@@ -74,8 +82,12 @@ def merge(spark: SparkSession, cfg: Config, df: DataFrame) -> dict:
     """Full snapshot; an unchanged chunk keeps its row (and its embedding), a changed one is reset."""
     if df.isEmpty():
         raise ValueError(f"{table(cfg)}: no chunks built - refusing to sync (would delete everything)")
-    spark.sql(DDL.format(table=table(cfg)))
-    return spark.sql(MERGE_SQL.format(target=table(cfg)), source=df).first().asDict()
+    t = table(cfg)
+    spark.sql(DDL.format(table=t))
+    if "content_kind" not in spark.table(t).columns:            # table created in GA1: add the GA3 column
+        spark.sql(f"ALTER TABLE {t} ADD COLUMNS (content_kind STRING COMMENT 'text, toc or little_text' "
+                  f"AFTER chunker)")
+    return spark.sql(MERGE_SQL.format(target=t), source=df).first().asDict()
 
 
 def checks(cfg: Config) -> list[Check]:
@@ -96,6 +108,10 @@ def checks(cfg: Config) -> list[Check]:
               f"USING (doc_id)"),
         Check("near_empty_pages_skipped", f"SELECT count(*) FROM {p} WHERE length(trim(text_clean)) < {MIN_CHARS}",
               10, "warn"),
+        Check("content_kind_set", "SELECT count(*) FROM {t} WHERE content_kind NOT IN ('text', 'toc', 'little_text') "
+              "OR content_kind IS NULL"),
+        Check("non_text_share_pct", "SELECT 100 * avg(CASE WHEN content_kind <> 'text' THEN 1 ELSE 0 END) FROM {t}",
+              20, "warn"),
     ]
 
 
