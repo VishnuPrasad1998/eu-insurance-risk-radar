@@ -1,4 +1,4 @@
-# --- local environment config: never commit ---
+# --- local environment config ---
 conf/env.*.json
 !conf/env.example.json
 .env
@@ -8,7 +8,7 @@ conf/env.*.json
 # --- Databricks CLI / bundle local state ---
 .databricks/
 
-# --- data never goes to Git (it lives in ADLS) ---
+# --- (data lives in ADLS) ---
 data/
 *.csv
 *.xlsx
