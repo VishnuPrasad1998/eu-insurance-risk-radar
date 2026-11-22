@@ -3,6 +3,7 @@ conf/env.*.json
 !conf/env.example.json
 .env
 *.env
+.venv/
 
 # --- Databricks CLI / bundle local state ---
 .databricks/
