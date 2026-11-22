@@ -1,0 +1,6 @@
+# Pure-Python parts of src/riskradar, tested in CI without Spark.
+# Same pins as the %pip cells in the notebooks, so CI tests the parser versions the job uses.
+pytest==9.2.0
+openpyxl==3.1.5
+pyxlsb==1.0.10
+pypdf==7.1.1
