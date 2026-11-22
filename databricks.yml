@@ -20,9 +20,6 @@ variables:
   owner_user:
     description: Your Databricks login; jobs run as you, you get CAN_MANAGE
 
-run_as:
-  user_name: ${var.owner_user}
-
 permissions:
   - level: CAN_MANAGE
     user_name: ${var.owner_user}

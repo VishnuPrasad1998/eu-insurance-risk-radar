@@ -6,7 +6,6 @@ resources:
       schema: lakeflow                                  # created by 00_setup_catalog (SCHEMAS)
       serverless: true                                  # no VM in your subscription -> no clash with the 4-core quota
       channel: CURRENT
-      development: false
       continuous: false                                 # triggered: process what is new, then stop
       libraries:
         - file:
