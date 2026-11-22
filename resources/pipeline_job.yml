@@ -3,7 +3,7 @@ resources:
     riskradar_pipeline:
       name: rr-pipeline
       run_as:                 
-        user_name: ${var.<your existing variable>}
+        user_name: ${var.owner_user}
       max_concurrent_runs: 1
       schedule:
         quartz_cron_expression: "0 50 11 * * ?"     # sec min hour day month weekday -> every day 11:50
