@@ -1,19 +1,24 @@
-"""Risk-theme extraction rules (Doc 1 section 11): prompt, output schema and validation. Pure Python, tested in CI.
+"""Risk-theme extraction rules (Doc 1 section 11): prompt, output schema, validation and the 2-of-3 vote.
+Pure Python, tested in CI.
 
-The LLM gets one chunk and the 10 themes of gold.dim_risk_theme and must answer in a fixed JSON schema.
+The LLM gets one chunk and the themes of gold.dim_risk_theme and must answer in a fixed JSON schema.
 Nothing it returns is trusted until validate() has checked it:
   - theme_key must be one of the allowed keys, severity one of low / medium / high
-  - evidence must be a quote that appears in the chunk (compared with whitespace collapsed, because PDF text
-    breaks lines where the model writes spaces; case and every character are otherwise kept)
-  - countries must be keys of gold.dim_country; no country named -> 'EEA' (the EIOPA aggregate)
+  - evidence must be 40-300 characters and appear in the chunk (compared with whitespace collapsed, because
+    PDF text breaks lines where the model writes spaces; case and every character are otherwise kept)
+  - countries must be keys of gold.dim_country (GB -> UK, GR -> EL first); no country named -> 'EEA'
+consensus() then keeps a theme only if at least two models found it with valid evidence.
 """
 import json
 import re
+from collections import Counter
 
-PROMPT_VERSION = "themes-v1"
+PROMPT_VERSION = "themes-v2"
 SEVERITIES = ("low", "medium", "high")
-MAX_EVIDENCE = 300
+SEVERITY_RANK = {"low": 1, "medium": 2, "high": 3}
+MIN_EVIDENCE, MAX_EVIDENCE = 40, 300
 DEFAULT_COUNTRY = "EEA"
+COUNTRY_ALIASES = {"GB": "UK", "GR": "EL"}          # ISO codes -> the Eurostat codes used in dim_country
 
 
 def build_prompt(themes: list[dict]) -> str:
@@ -25,13 +30,14 @@ def build_prompt(themes: list[dict]) -> str:
         f"Allowed themes (use the key before the colon):\n{lines}\n\n"
         "Rules:\n"
         "1. Only themes the passage discusses as a risk or vulnerability. A word in passing is not enough. "
+        "A table of contents, figure captions, chart labels, source notes or footnotes are not a discussion. "
         "If no theme applies, return an empty list.\n"
         "2. severity: high = described as a key, elevated or rising risk; medium = a notable risk; "
         "low = mentioned as limited, stable or easing.\n"
-        f"3. evidence: copy ONE sentence or phrase from the passage, word for word, at most {MAX_EVIDENCE} "
-        "characters. Do not paraphrase, shorten inside, or fix typos.\n"
-        "4. countries: two-letter codes (Eurostat style: DE, FR, IT, EL for Greece, UK) of countries the passage "
-        "names for this theme; an empty list if it names none.\n"
+        f"3. evidence: copy ONE complete sentence or clause from the passage, word for word, between "
+        f"{MIN_EVIDENCE} and {MAX_EVIDENCE} characters. Do not paraphrase, shorten inside, or fix typos.\n"
+        "4. countries: two-letter Eurostat codes (DE, FR, IT, EL for Greece, UK for the United Kingdom) of "
+        "European countries the passage names for this theme; an empty list if it names none.\n"
         "5. Each theme at most once.\n\n"
         "PASSAGE:\n"
     )
@@ -76,20 +82,68 @@ def validate(response: str | None, chunk: str, theme_keys: set, country_keys: se
     for it in items:
         if not isinstance(it, dict):
             reasons.append("item_not_object"); continue
-        key, sev, ev = it.get("theme_key"), it.get("severity"), it.get("evidence") or ""
+        key, sev, ev = it.get("theme_key"), it.get("severity"), _squash(it.get("evidence") or "")
         if key not in theme_keys:
             reasons.append(f"unknown_theme:{key}"); continue
         if key in seen:
             reasons.append(f"duplicate_theme:{key}"); continue
         if sev not in SEVERITIES:
             reasons.append(f"bad_severity:{key}"); continue
-        if len(_squash(ev)) > MAX_EVIDENCE or not evidence_in_chunk(ev, chunk):
+        if len(ev) < MIN_EVIDENCE:
+            reasons.append(f"evidence_too_short:{key}"); continue
+        if len(ev) > MAX_EVIDENCE or not evidence_in_chunk(ev, chunk):
             reasons.append(f"evidence_not_in_chunk:{key}"); continue
-        countries = [c for c in (it.get("countries") or []) if isinstance(c, str)]
-        bad = [c for c in countries if c.upper() not in country_keys]
+        codes = [COUNTRY_ALIASES.get(c.strip().upper(), c.strip().upper())
+                 for c in (it.get("countries") or []) if isinstance(c, str)]
+        bad = [c for c in codes if c not in country_keys]
         if bad:
             reasons.append(f"unknown_country:{key}:{','.join(bad)}")
-        good = sorted({c.upper() for c in countries if c.upper() in country_keys}) or [DEFAULT_COUNTRY]
+        good = sorted({c for c in codes if c in country_keys}) or [DEFAULT_COUNTRY]
         seen.add(key)
-        rows += [{"theme_key": key, "severity": sev, "evidence": _squash(ev), "country_key": c} for c in good]
+        rows += [{"theme_key": key, "severity": sev, "evidence": ev, "country_key": c} for c in good]
     return rows, reasons
+
+
+def consensus(per_model: dict[str, list[dict]], priority: list[str], min_votes: int = 2) -> list[dict]:
+    """2-of-3 vote on one chunk. per_model: model -> its validated rows (from validate()).
+
+    A theme is kept if at least `min_votes` models found it. Severity = the most frequent one; on a tie, the
+    severity of the first model in `priority` that voted. Evidence = that model's quote. A country is kept if at
+    least `min_votes` models named it; otherwise the theme is attributed to 'EEA'.
+    """
+    votes: dict[str, dict[str, list[dict]]] = {}
+    for model, rows in per_model.items():
+        for r in rows:
+            votes.setdefault(r["theme_key"], {}).setdefault(model, []).append(r)
+    out = []
+    for key in sorted(votes):
+        by_model = votes[key]
+        if len(by_model) < min_votes:
+            continue
+        models = [m for m in priority if m in by_model] + sorted(m for m in by_model if m not in priority)
+        sev = Counter(by_model[m][0]["severity"] for m in models)
+        top = max(sev.values())
+        tied = [s for s, n in sev.items() if n == top]
+        severity = tied[0] if len(tied) == 1 else by_model[models[0]][0]["severity"]
+        named = Counter(c for m in models for c in {r["country_key"] for r in by_model[m]} if c != DEFAULT_COUNTRY)
+        countries = sorted(c for c, n in named.items() if n >= min_votes) or [DEFAULT_COUNTRY]
+        for c in countries:
+            out.append({"theme_key": key, "country_key": c, "severity": severity,
+                        "evidence": by_model[models[0]][0]["evidence"], "votes": len(models),
+                        "models": ",".join(models)})
+    return out
+
+
+def to_page_rows(chunk_rows: list[dict]) -> list[dict]:
+    """Chunk results -> the gold grain doc x page x theme x country. Overlapping chunks of one page can find the
+    same theme twice; the row with the most votes, then the highest severity, then the first chunk wins."""
+    best: dict[tuple, dict] = {}
+    chunks: dict[tuple, set] = {}
+    for r in sorted(chunk_rows, key=lambda r: r["chunk_id"]):
+        k = (r["doc_id"], r["page_no"], r["theme_key"], r["country_key"])
+        chunks.setdefault(k, set()).add(r["chunk_id"])
+        cur = best.get(k)
+        if cur is None or (r["votes"], SEVERITY_RANK[r["severity"]]) > (cur["votes"], SEVERITY_RANK[cur["severity"]]):
+            best[k] = r
+    return [{**best[k], "severity_rank": SEVERITY_RANK[best[k]["severity"]], "n_chunks": len(chunks[k])}
+            for k in sorted(best)]

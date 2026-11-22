@@ -10,6 +10,9 @@ import re
 
 SIZE, OVERLAP, MIN_CHARS = 1200, 200, 50
 _SENTENCE_END = re.compile(r"[.!?:;][\"')\]]?\s")
+_LEADER = re.compile(r"\.{5,}")                                         # "2.1 MARKET SHARE ........ 25"
+_CAPTION_LINE = re.compile(r"^\s*(Figure|Table|Source|Sources|Note|Notes)\b", re.IGNORECASE)
+PROSE_LINE, MIN_PROSE = 40, 200
 
 
 def _cut(text: str, start: int, size: int) -> int:
@@ -53,6 +56,16 @@ def chunk_page(text: str, size: int = SIZE, overlap: int = OVERLAP, min_chars: i
         if end >= len(text):
             break
         start = _next_start(text, end, overlap)
+
+
+def content_kind(text: str) -> str:
+    """'toc' (dot leaders of a table of contents), 'little_text' (under 200 characters of prose lines,
+    e.g. a page of charts with captions and source notes) or 'text'. Only 'text' goes to the LLM and to search."""
+    if len(_LEADER.findall(text or "")) >= 3:
+        return "toc"
+    prose = [ln for ln in (text or "").splitlines()
+             if len(ln.strip()) >= PROSE_LINE and not _CAPTION_LINE.match(ln)]
+    return "text" if sum(len(ln.strip()) for ln in prose) >= MIN_PROSE else "little_text"
 
 
 def chunk_id(doc_id: str, page: int, chunk_no: int) -> str:

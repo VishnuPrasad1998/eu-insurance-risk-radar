@@ -53,8 +53,11 @@ RISK_THEMES = [  # theme_key, label, description (used later in the GenAI prompt
      "K18", "Inflation shows up first in the net loss / combined ratio"),
     ("market_volatility", "Market volatility", "Equity prices, credit spreads, asset valuations, market corrections",
      "K14", "Quarter-on-quarter SCR ratio change around market shocks"),
-    ("sovereign_credit", "Sovereign & credit spreads", "Government bond yields, sovereign spreads, credit quality",
-     "K20", "Spread of EIOPA 10y risk-free vs ECB AAA 10y"),
+    ("sovereign_credit", "Sovereign risk", "Government bond yields and sovereign spreads, sovereign downgrades, "
+     "the link between sovereigns, banks and insurers", "K20", "Spread of EIOPA 10y risk-free vs ECB AAA 10y"),
+    ("private_markets", "Private markets", "Private credit, private equity, alternative and illiquid assets, "
+     "valuation uncertainty, hidden leverage", None, "No KPI in the model measures private-market exposure; "
+     "shown as text only (Doc 1 section 11.2)"),
     ("liquidity", "Liquidity", "Liquidity needs, margin calls, lapses and surrenders",
      "K13", "Closest capital-adequacy measure; liquidity is not reported in the SQ statistics"),
     ("reinsurance", "Reinsurance", "Reinsurance pricing, capacity, retention and availability",
@@ -280,7 +283,9 @@ def checks(cfg: Config) -> dict:
         "dim_hazard": [Check("four_hazards", "SELECT abs(count(*) - 4) FROM {t}")],
         "dim_series": [Check("two_series", "SELECT abs(count(*) - 2) FROM {t}")],
         "dim_document": [Check("dates_found", "SELECT count(*) FROM {t} WHERE published_on IS NULL")],
-        "dim_risk_theme": [Check("kpi_id_valid", "SELECT count(*) FROM {t} WHERE NOT linked_kpi RLIKE '^K([1-9]|1[0-9]|20)$'")],
+        "dim_risk_theme": [Check("kpi_id_valid", "SELECT count(*) FROM {t} WHERE linked_kpi IS NOT NULL "
+                            "AND NOT linked_kpi RLIKE '^K([1-9]|1[0-9]|20)$'"),
+                    Check("eleven_themes", "SELECT abs(count(*) - 11) FROM {t}", 0, "warn")],
     }
 
 
