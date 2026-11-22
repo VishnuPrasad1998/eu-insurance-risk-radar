@@ -122,3 +122,15 @@ resources:
           min_retry_interval_millis: 60000
           notebook_task:
             notebook_path: ../src/notebooks/25_silver_docs.ipynb
+        - task_key: gold_dims
+          depends_on:
+            - task_key: silver_ecb
+            - task_key: silver_eiopa
+            - task_key: silver_rfr
+            - task_key: silver_climate
+            - task_key: silver_docs
+          job_cluster_key: single_node
+          max_retries: 1
+          min_retry_interval_millis: 60000
+          notebook_task:
+            notebook_path: ../src/notebooks/30_gold_dims.ipynb
