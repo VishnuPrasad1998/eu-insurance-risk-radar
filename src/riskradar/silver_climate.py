@@ -1,8 +1,9 @@
 """Silver for the EEA climate-loss workbooks (Doc 1 rules C11-C13) and the country reference.
 
-All three tables are read from bronze.excel_cells:
+All four tables are read from bronze.excel_cells:
   silver.country_ref          CATDAT sheet 'ISO'          one row per EEA-38 country + the name used by each source
   silver.catdat_country_year  CATDAT sheet 'Country_year' one row per country x year (losses, fatalities)
+  silver.catdat_country_hazard CATDAT sheet 'Coutry_type' one row per country x hazard (1980-2024 total)
   silver.sdg_climate_loss     SDG 13_40 CSV inside the zip one row per loss type x geo x year
 Headers are found by marker text and columns by header name, never by position (C2, C9 style).
 """
@@ -14,6 +15,9 @@ from riskradar.dq import Check, run_checks
 CATDAT_SCOPE = "Weather- and climate related extremes"   # C11: one hazard scope ...
 CATDAT_PRICE_LEVEL = "2024"                              # ... and one price level
 CATEGORIES = {"Total losses": "total_loss_meur", "Insured losses": "insured_loss_meur", "Fatalities": "fatalities"}
+# hazard columns of the 'Coutry_type' sheet (sic: EEA's sheet name) -> hazard_key; geotechnical is outside scope C11
+HAZARDS = {"meteorological": "meteorological", "hydrological": "hydrological",
+           "Climatological (other)": "climatological_other", "climatological (heatwaves)": "climatological_heatwaves"}
 
 
 # ------------------------------------------------------------------ generic helpers for cell dumps
@@ -103,6 +107,35 @@ def build_catdat(spark: SparkSession, cfg: Config) -> DataFrame:
         "source_member", "content_sha256", "_ingest_date", "_row_hash", "_loaded_at")
 
 
+# ------------------------------------------------------------------ CATDAT country x hazard
+def build_catdat_hazard(spark: SparkSession, cfg: Config) -> DataFrame:
+    long, found = below_header(newest_cells(spark, cfg, "eea_catdat", "Coutry_type"), "Data Source")
+    ids = pick(long, found, {"Hazard Type": "hazard", "price level": "price_level", "Category": "category",
+                             "ISO2": "iso2", "Name": "name"})
+    ids = ids.where((F.col("hazard") == CATDAT_SCOPE) & (F.col("price_level") == CATDAT_PRICE_LEVEL))   # C11
+    missing = [h for h in HAZARDS if h not in found]
+    if missing:
+        raise ValueError(f"Hazard columns {missing} not found; headers are {sorted(found)}")
+    hazards = spark.createDataFrame(list(HAZARDS.items()), "hazard_label STRING, hazard_key STRING")
+    vals = (long.where(F.col("header").isin(*HAZARDS))
+                .select("row_idx", F.col("header").alias("hazard_label"), F.col("value").try_cast("double").alias("v")))
+    cell = ids.crossJoin(hazards).join(vals, ["row_idx", "hazard_label"], "left")     # grid: blanks become NULL
+    wide = (cell.groupBy(F.trim("iso2").alias("country_key"), "hazard_key", "hazard_label",
+                         "member", "content_sha256", "_ingest_date")
+                .agg(*[F.max(F.when(F.col("category") == c, F.col("v"))).alias(n) for c, n in CATEGORIES.items()]))
+    df = (wide.withColumn("total_loss_blank", F.col("total_loss_meur").isNull())
+              .withColumn("total_loss_meur", F.coalesce("total_loss_meur", F.lit(0.0)))      # C12
+              .withColumn("insured_loss_meur", F.coalesce("insured_loss_meur", F.lit(0.0)))
+              .withColumn("period", F.lit("1980-2024"))
+              .withColumn("hazard_scope", F.lit(CATDAT_SCOPE))
+              .withColumn("price_level", F.lit(int(CATDAT_PRICE_LEVEL)))
+              .withColumnRenamed("member", "source_member"))
+    return _finish(df, ["total_loss_meur", "insured_loss_meur", "fatalities", "total_loss_blank"]).select(
+        "country_key", "hazard_key", "hazard_label", "total_loss_meur", "insured_loss_meur", "fatalities",
+        "total_loss_blank", "period", "hazard_scope", "price_level",
+        "source_member", "content_sha256", "_ingest_date", "_row_hash", "_loaded_at")
+
+
 # ------------------------------------------------------------------ SDG 13_40 (tidy CSV inside the zip)
 def build_sdg(spark: SparkSession, cfg: Config) -> DataFrame:
     long, found = below_header(newest_cells(spark, cfg, "eea_sdg", "csv", "%.csv"), "obs_value")
@@ -138,6 +171,15 @@ CREATE TABLE IF NOT EXISTS {table} (
   hazard_scope STRING, price_level INT,
   source_member STRING, content_sha256 STRING, _ingest_date DATE, _row_hash STRING, _loaded_at TIMESTAMP
 ) CLUSTER BY AUTO TBLPROPERTIES (delta.enableChangeDataFeed = true)""",
+    "catdat_country_hazard": """
+CREATE TABLE IF NOT EXISTS {table} (
+  country_key STRING NOT NULL, hazard_key STRING NOT NULL COMMENT 'meteorological, hydrological, climatological_other, climatological_heatwaves',
+  hazard_label STRING COMMENT 'Column header as published',
+  total_loss_meur DOUBLE COMMENT 'Sum 1980-2024, million EUR, 2024 prices; blank -> 0 (C12)',
+  insured_loss_meur DOUBLE, fatalities DOUBLE COMMENT 'Blank stays NULL',
+  total_loss_blank BOOLEAN, period STRING, hazard_scope STRING, price_level INT,
+  source_member STRING, content_sha256 STRING, _ingest_date DATE, _row_hash STRING, _loaded_at TIMESTAMP
+) TBLPROPERTIES (delta.enableChangeDataFeed = true)""",
     "sdg_climate_loss": """
 CREATE TABLE IF NOT EXISTS {table} (
   loss_type STRING NOT NULL COMMENT 'LOSS = all, LOSS_MET / LOSS_HYD / LOSS_CLIM = meteorological / hydrological / climatological',
@@ -149,7 +191,7 @@ CREATE TABLE IF NOT EXISTS {table} (
 ) CLUSTER BY AUTO TBLPROPERTIES (delta.enableChangeDataFeed = true)""",
 }
 GRAIN = {"country_ref": ["country_key"], "catdat_country_year": ["country_key", "year"],
-         "sdg_climate_loss": ["loss_type", "geo", "year"]}
+         "catdat_country_hazard": ["country_key", "hazard_key"], "sdg_climate_loss": ["loss_type", "geo", "year"]}
 
 MERGE_SQL = """
 MERGE INTO {target} AS t
@@ -168,6 +210,7 @@ def table(cfg: Config, name: str) -> str:
 def build(spark: SparkSession, cfg: Config) -> dict:
     return {"country_ref": build_country_ref(spark, cfg),
             "catdat_country_year": build_catdat(spark, cfg),
+            "catdat_country_hazard": build_catdat_hazard(spark, cfg),
             "sdg_climate_loss": build_sdg(spark, cfg)}
 
 
@@ -185,7 +228,7 @@ def merge(spark: SparkSession, cfg: Config, frames: dict) -> dict:
 
 
 def checks(cfg: Config) -> dict:
-    cty, cat, sdg = (table(cfg, n) for n in GRAIN)
+    cty, cat, haz, sdg = (table(cfg, n) for n in GRAIN)
     return {
         "country_ref": [
             Check("grain_unique", "SELECT count(*) - count(DISTINCT country_key) FROM {t}"),
@@ -205,6 +248,14 @@ def checks(cfg: Config) -> dict:
                   f"AND s.loss_type = 'LOSS' WHERE c.total_loss_blank AND s.value_meur IS NOT NULL "
                   f"AND s.value_meur <> 0"),
             Check("losses_non_negative", "SELECT count(*) FROM {t} WHERE total_loss_meur < 0 OR insured_loss_meur < 0"),
+        ],
+        "catdat_country_hazard": [
+            Check("grain_unique", "SELECT count(*) - count(DISTINCT country_key, hazard_key) FROM {t}"),
+            Check("38_x_4_rows", "SELECT abs(count(*) - 152) FROM {t}"),
+            Check("hazards_add_up_to_years",                      # Doc 1 test: max difference 0.0 m EUR
+                  f"SELECT coalesce(max(abs(h.s - y.s)), 0) FROM "
+                  f"(SELECT country_key, sum(total_loss_meur) s FROM {{t}} GROUP BY 1) h JOIN "
+                  f"(SELECT country_key, sum(total_loss_meur) s FROM {cat} GROUP BY 1) y USING (country_key)", 0.01),
         ],
         "sdg_climate_loss": [
             Check("grain_unique", "SELECT count(*) - count(DISTINCT loss_type, geo, year) FROM {t}"),
