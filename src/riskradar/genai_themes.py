@@ -131,7 +131,7 @@ def extract(spark: SparkSession, cfg: Config, chunks: DataFrame, model: str, run
     rows = spark.sql(sql, chunks=chunks.select("chunk_id", "chunk_sha256", "chunk_text")).collect()
     secs = round(time.time() - t0, 1)
     data = [(run_id, model, r.chunk_id, PROMPT_VERSION, r.chunk_sha256,
-             r.out.response if r.out else None, r.out.errorMessage if r.out else "no output", secs) for r in rows]
+             r.out.result if r.out else None, r.out.errorMessage if r.out else "no output", secs) for r in rows]
     src = (spark.createDataFrame(data, "run_id STRING, model STRING, chunk_id STRING, prompt_version STRING, "
                                        "chunk_sha256 STRING, response STRING, error_message STRING, run_seconds DOUBLE")
            .withColumn("extracted_at", F.current_timestamp()))
