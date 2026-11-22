@@ -151,3 +151,15 @@ resources:
           min_retry_interval_millis: 60000
           notebook_task:
             notebook_path: ../src/notebooks/32_gold_kpis.ipynb
+        - task_key: genai_chunks
+          depends_on:
+            - task_key: gold_dims
+          job_cluster_key: single_node
+          notebook_task:
+            notebook_path: ../src/notebooks/40_genai_chunks.ipynb
+        - task_key: genai_embed
+          depends_on:
+            - task_key: genai_chunks
+          job_cluster_key: single_node
+          notebook_task:
+            notebook_path: ../src/notebooks/41_genai_embed.ipynb
