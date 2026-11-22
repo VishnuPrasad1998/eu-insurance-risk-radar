@@ -1,0 +1,20 @@
+resources:
+  pipelines:
+    rr_lakeflow_ecb:
+      name: rr-lakeflow-ecb
+      catalog: ${var.catalog}
+      schema: lakeflow                                  # created by 00_setup_catalog (SCHEMAS)
+      serverless: true                                  # no VM in your subscription -> no clash with the 4-core quota
+      channel: CURRENT
+      development: false
+      continuous: false                                 # triggered: process what is new, then stop
+      libraries:
+        - file:
+            path: ../src/pipelines/ecb_lakeflow.py
+      configuration:
+        rr.ecb_path: /Volumes/${var.catalog}/landing/raw/ecb/
+        rr.src_path: ${workspace.file_path}/src          # so the pipeline can import riskradar.silver_ecb
+      event_log:
+        catalog: ${var.catalog}
+        schema: lakeflow
+        name: rr_lakeflow_ecb_event_log
