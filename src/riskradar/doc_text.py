@@ -7,8 +7,8 @@ import unicodedata
 GLYPHS = {"\u019f": "ti", "\u01a9": "tt", "\u014c": "ft", "\uf07d": "-"}   # Ɵ Ʃ Ō, private-use bullet
 
 CAPTION = re.compile(
-    r"(?<!For )(?<!for )\b(Figure|Table)\s+(\d+\.\d+)\s*:?\s+(?=[A-Z])"     # 'Figure 4.1 Breakdown' or 'Figure 1.1: HICP'
-    r"(.*?)(?=\s*\b(?:Figure|Table)\s+\d+\.\d+\s*:?\s+[A-Z]|\n|$)")          # stop at the next caption or line end
+    r"(?<!For )(?<!for )\b(Figure|Table)\s+(\d+\.\d+)\s*:?\s+(?=[A-Z0-9])"  # 'Figure 4.1 Breakdown', 'Figure 1.6: 10y'
+    r"(.*?)(?=\s*\b(?:Figure|Table)\s+\d+\.\d+\s*:?\s+[A-Z0-9]|\n|$)")       # stop at the next caption or line end
 
 
 def clean(text: str) -> str:
