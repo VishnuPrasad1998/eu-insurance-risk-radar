@@ -169,3 +169,15 @@ resources:
           job_cluster_key: single_node
           notebook_task:
             notebook_path: ../src/notebooks/43_genai_themes.ipynb
+        - task_key: lakeflow_ecb
+          depends_on:
+            - task_key: setup_catalog
+          pipeline_task:
+            pipeline_id: ${resources.pipelines.rr_lakeflow_ecb.id}
+        - task_key: lakeflow_reconcile
+          depends_on:
+            - task_key: lakeflow_ecb
+            - task_key: silver_ecb
+          job_cluster_key: single_node
+          notebook_task:
+            notebook_path: ../src/notebooks/50_lakeflow_reconcile.ipynb    
