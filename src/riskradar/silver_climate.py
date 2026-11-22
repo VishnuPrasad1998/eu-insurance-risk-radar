@@ -190,3 +190,32 @@ def checks(cfg: Config) -> dict:
         "country_ref": [
             Check("grain_unique", "SELECT count(*) - count(DISTINCT country_key) FROM {t}"),
             Check("38_countries", "SELECT abs(count(*) - 38) FROM {t}"),
+            Check("eu27_count", "SELECT abs(count_if(is_eu27) - 27) FROM {t}"),
+            Check("eiopa_names_all_mapped",                       # every EIOPA country finds its key
+                  f"SELECT count(DISTINCT reporting_country) FROM {cfg.catalog}.silver.eiopa_sq_observation "
+                  f"WHERE NOT is_aggregate AND reporting_country NOT IN (SELECT eiopa_name FROM {{t}})"),
+        ],
+        "catdat_country_year": [
+            Check("grain_unique", "SELECT count(*) - count(DISTINCT country_key, year) FROM {t}"),
+            Check("one_row_per_country_year", "SELECT abs(count(*) - 38 * 45) FROM {t}", 0, "warn"),
+            Check("countries_in_ref", f"SELECT count(*) FROM {{t}} WHERE country_key NOT IN "
+                                      f"(SELECT country_key FROM {cty})"),
+            Check("c12_blank_means_zero_proof",                   # blank CATDAT total vs SDG: must be 0 every time
+                  f"SELECT count(*) FROM {{t}} c JOIN {sdg} s ON s.geo = c.country_key AND s.year = c.year "
+                  f"AND s.loss_type = 'LOSS' WHERE c.total_loss_blank AND s.value_meur IS NOT NULL "
+                  f"AND s.value_meur <> 0"),
+            Check("losses_non_negative", "SELECT count(*) FROM {t} WHERE total_loss_meur < 0 OR insured_loss_meur < 0"),
+        ],
+        "sdg_climate_loss": [
+            Check("grain_unique", "SELECT count(*) - count(DISTINCT loss_type, geo, year) FROM {t}"),
+            Check("year_parsed", "SELECT count(*) FROM {t} WHERE year IS NULL"),
+            Check("four_loss_types", "SELECT abs(count(DISTINCT loss_type) - 4) FROM {t}"),
+        ],
+    }
+
+
+def run(spark: SparkSession, cfg: Config) -> dict:
+    counts = merge(spark, cfg, build(spark, cfg))
+    for name, chk in checks(cfg).items():
+        run_checks(spark, cfg, table(cfg, name), chk)
+    return counts
