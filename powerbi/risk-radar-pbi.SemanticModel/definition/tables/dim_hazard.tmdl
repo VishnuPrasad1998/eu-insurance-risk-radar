@@ -1,0 +1,45 @@
+table dim_hazard
+	lineageTag: 20d96dff-d09d-426a-ad6f-9148c79d87fd
+
+	column hazard_key
+		dataType: string
+		lineageTag: 6b964040-5a47-49f7-82f8-74fd508bc610
+		summarizeBy: none
+		sourceColumn: hazard_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column hazard_label
+		dataType: string
+		lineageTag: f842be22-049c-4e08-89d8-870ec8c30104
+		summarizeBy: none
+		sourceColumn: hazard_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column catdat_column
+		dataType: string
+		lineageTag: c301d0d1-47df-43e5-82df-dacd7fbf8b36
+		summarizeBy: none
+		sourceColumn: catdat_column
+
+		annotation SummarizationSetBy = Automatic
+
+	column sdg_dimension
+		dataType: string
+		lineageTag: 4494eb59-771b-4d02-9c47-32e8e8222133
+		summarizeBy: none
+		sourceColumn: sdg_dimension
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_hazard = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("dim_hazard")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,73 @@
+table dim_document
+	lineageTag: 0c2e261e-afef-47b2-9457-9271d93cff41
+
+	column doc_id
+		dataType: string
+		lineageTag: e7ba0b92-0f63-440a-8b46-53bb85c0421e
+		summarizeBy: none
+		sourceColumn: doc_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column file_name
+		dataType: string
+		lineageTag: 400bd981-0110-4f47-b4fb-7fb40137ee64
+		summarizeBy: none
+		sourceColumn: file_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: 0c740863-78f7-4287-89be-213480d59ad1
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = Automatic
+
+	column publisher
+		dataType: string
+		lineageTag: ef64b484-b1cd-40b4-b612-34577f7a952c
+		summarizeBy: none
+		sourceColumn: publisher
+
+		annotation SummarizationSetBy = Automatic
+
+	column published_on
+		dataType: dateTime
+		formatString: Long Date
+		lineageTag: 8da6bc81-0b17-4f55-8219-d15541b5840e
+		summarizeBy: none
+		sourceColumn: published_on
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column published_on_source
+		dataType: string
+		lineageTag: d8415686-7051-4e44-bf3c-4ccbca218d55
+		summarizeBy: none
+		sourceColumn: published_on_source
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_pages
+		dataType: int64
+		formatString: 0
+		lineageTag: 736d564b-5fff-4441-9c06-7e6ceb57440c
+		summarizeBy: sum
+		sourceColumn: n_pages
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_document = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("dim_document")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

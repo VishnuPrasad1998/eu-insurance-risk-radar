@@ -1,0 +1,95 @@
+table dim_item
+	lineageTag: 90bd7d54-1630-44ff-abf7-ca23ca014149
+
+	column item_key
+		dataType: string
+		lineageTag: 7776c99c-0478-4395-ad32-c6875d710ae5
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column template
+		dataType: string
+		lineageTag: 61cb10a8-9197-45bc-baa6-6b88a48ca06b
+		summarizeBy: none
+		sourceColumn: template
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_code
+		dataType: string
+		lineageTag: b613a9b7-834a-48d7-a236-76f3af510376
+		summarizeBy: none
+		sourceColumn: item_code
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_name
+		dataType: string
+		lineageTag: 9df49776-c794-4498-9bc3-6099b4783d5b
+		summarizeBy: none
+		sourceColumn: item_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column section
+		dataType: string
+		lineageTag: 4d571e2a-bc98-4278-8b62-7eecf2b73d9a
+		summarizeBy: none
+		sourceColumn: section
+
+		annotation SummarizationSetBy = Automatic
+
+	column parent_item
+		dataType: string
+		lineageTag: c7347970-b52e-4a1b-b1e5-b95968c0dde0
+		summarizeBy: none
+		sourceColumn: parent_item
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_label
+		dataType: string
+		lineageTag: a4769688-9d4b-4e6d-98d3-a27f337a9700
+		summarizeBy: none
+		sourceColumn: item_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column business_line
+		dataType: string
+		lineageTag: 9d00d364-21d6-4dbc-bcd7-6d9eb39834e2
+		summarizeBy: none
+		sourceColumn: business_line
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_header
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 6dd3c6c7-ff55-4346-a252-8c95533723c0
+		summarizeBy: none
+		sourceColumn: is_header
+
+		annotation SummarizationSetBy = Automatic
+
+	column has_data
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a1da7fec-78d5-4556-997b-eb67103b2ffd
+		summarizeBy: none
+		sourceColumn: has_data
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_item = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("dim_item")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,53 @@
+table dim_risk_theme
+	lineageTag: 0f6ca993-306a-4070-b14f-4f03b9075f2b
+
+	column theme_key
+		dataType: string
+		lineageTag: 79669851-15dc-4bee-806e-2e05c59f21ee
+		summarizeBy: none
+		sourceColumn: theme_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column theme_label
+		dataType: string
+		lineageTag: 93f9f8c8-d517-40b0-bb85-f59d5487e5ec
+		summarizeBy: none
+		sourceColumn: theme_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column description
+		dataType: string
+		lineageTag: e6ce4f2a-5bee-4b49-be41-1aad682a1135
+		summarizeBy: none
+		sourceColumn: description
+
+		annotation SummarizationSetBy = Automatic
+
+	column linked_kpi
+		dataType: string
+		lineageTag: 1e0422fb-c1cf-4074-b60f-16e6897d699b
+		summarizeBy: none
+		sourceColumn: linked_kpi
+
+		annotation SummarizationSetBy = Automatic
+
+	column link_rationale
+		dataType: string
+		lineageTag: a358f733-8b6c-4ce1-b39f-c3a20278638d
+		summarizeBy: none
+		sourceColumn: link_rationale
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_risk_theme = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("dim_risk_theme")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

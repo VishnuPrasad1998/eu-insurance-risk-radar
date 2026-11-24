@@ -1,0 +1,54 @@
+table fact_market_series
+	lineageTag: 62369b17-5c6f-4f47-acbe-1b62f2761672
+
+	column series_key
+		dataType: string
+		isHidden
+		lineageTag: ee7e9750-4b4a-4777-98ce-2c3e1626d50c
+		summarizeBy: none
+		sourceColumn: series_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ead71065-2523-45cd-b240-37456b4b080b
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column value
+		dataType: double
+		lineageTag: 3a6e0cc8-2683-4bf5-9230-ce900ae68b1f
+		summarizeBy: none
+		sourceColumn: value
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column obs_status
+		dataType: string
+		lineageTag: 21219b84-64eb-4ce4-b81b-800249c3c5a5
+		summarizeBy: none
+		sourceColumn: obs_status
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_market_series = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("fact_market_series")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

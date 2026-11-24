@@ -1,0 +1,81 @@
+table fact_macro
+	lineageTag: 6aa68b64-ea7f-42dd-919d-60faee664a90
+
+	column country_key
+		dataType: string
+		isHidden
+		lineageTag: 76046432-dec5-4d2f-a214-0da0572b6b46
+		summarizeBy: none
+		sourceColumn: country_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 77adee94-6019-408e-a129-e7537e03130b
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column gdp_meur
+		dataType: double
+		lineageTag: f6128269-ee15-45ec-a680-b46d6c6ab940
+		summarizeBy: sum
+		sourceColumn: gdp_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gdp_status
+		dataType: string
+		lineageTag: 87126524-90b6-4efa-be75-d3ee787f78d8
+		summarizeBy: none
+		sourceColumn: gdp_status
+
+		annotation SummarizationSetBy = Automatic
+
+	column population
+		dataType: int64
+		formatString: 0
+		lineageTag: cfd2abd0-85b1-49e0-8708-53ea4cc595fd
+		summarizeBy: sum
+		sourceColumn: population
+
+		annotation SummarizationSetBy = Automatic
+
+	column gdp_deflator
+		dataType: double
+		lineageTag: 251517b9-0c59-4f61-a9cc-d767316f302d
+		summarizeBy: none
+		sourceColumn: gdp_deflator
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column gdp_deflator_unit
+		dataType: string
+		lineageTag: 16449b14-ddb7-4c0c-8b21-7fb628af1f46
+		summarizeBy: none
+		sourceColumn: gdp_deflator_unit
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_macro = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("fact_macro")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

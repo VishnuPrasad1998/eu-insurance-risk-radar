@@ -1,0 +1,258 @@
+table kpi_country_year
+	lineageTag: 803a00c4-70a8-4b63-8227-f25b1f0245a2
+
+	column country_key
+		dataType: string
+		lineageTag: 60ec53f6-4f1f-4207-9dcb-c53ed18e2e13
+		summarizeBy: none
+		sourceColumn: country_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: def711c1-f7ec-4ad2-be74-ab0bc3c8a93a
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column year
+		dataType: int64
+		formatString: 0
+		lineageTag: dbdce4dc-543d-4140-9c1f-6d1ea7c46bf6
+		summarizeBy: none
+		sourceColumn: year
+
+		annotation SummarizationSetBy = User
+
+	column total_loss_meur
+		dataType: double
+		lineageTag: 65d00acf-9d18-4282-88ad-cf07326473c6
+		summarizeBy: sum
+		sourceColumn: total_loss_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column insured_loss_meur
+		dataType: double
+		lineageTag: e7e4fe8a-ac74-46c4-abb6-115990649233
+		summarizeBy: sum
+		sourceColumn: insured_loss_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column uninsured_loss_meur
+		dataType: double
+		lineageTag: 86f440bf-8cb2-4a0c-b84d-e261a0818aed
+		summarizeBy: sum
+		sourceColumn: uninsured_loss_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column protection_gap_pct
+		dataType: double
+		lineageTag: b8a34a26-5999-4ce7-879c-6d066d9a209e
+		summarizeBy: none
+		sourceColumn: protection_gap_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column protection_gap_10y_pct
+		dataType: double
+		lineageTag: 0eded4f0-ddc8-4a18-a084-e30f45b9c3df
+		summarizeBy: none
+		sourceColumn: protection_gap_10y_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column population
+		dataType: int64
+		formatString: 0
+		lineageTag: 20aa4a19-d821-4421-bd60-e53ada6a7c63
+		summarizeBy: sum
+		sourceColumn: population
+
+		annotation SummarizationSetBy = Automatic
+
+	column gdp_meur
+		dataType: double
+		lineageTag: 49c4a3b0-3dd6-4c5e-9f7a-f45523ce6f2c
+		summarizeBy: sum
+		sourceColumn: gdp_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column price_factor_to_current
+		dataType: double
+		lineageTag: 410de032-6c98-45f5-bbc7-4abcf3d5c465
+		summarizeBy: none
+		sourceColumn: price_factor_to_current
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column uninsured_per_capita_eur
+		dataType: double
+		lineageTag: fbe1d0d0-c4bc-4a61-a774-c7eff4c2d8a6
+		summarizeBy: none
+		sourceColumn: uninsured_per_capita_eur
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column uninsured_pct_gdp
+		dataType: double
+		lineageTag: e2dd9b15-50e2-4b37-879b-9951ff15500c
+		summarizeBy: none
+		sourceColumn: uninsured_pct_gdp
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nl_net_earned_premium_meur
+		dataType: double
+		lineageTag: 25864ab6-36f1-4a27-9dda-d7c3e9eaea3d
+		summarizeBy: sum
+		sourceColumn: nl_net_earned_premium_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cat_burden_pct
+		dataType: double
+		lineageTag: 58b051a8-4966-436c-b70b-a0498899b389
+		summarizeBy: none
+		sourceColumn: cat_burden_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cat_burden_cp_pct
+		dataType: double
+		lineageTag: 0bebb075-0929-4a9b-9eb6-baa85e929f6d
+		summarizeBy: none
+		sourceColumn: cat_burden_cp_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eligible_own_funds_q4_meur
+		dataType: double
+		lineageTag: c6121c73-e23c-4152-b9fa-4b8d23e04811
+		summarizeBy: sum
+		sourceColumn: eligible_own_funds_q4_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cat_loss_to_eof_pct
+		dataType: double
+		lineageTag: c7692950-ec08-4d87-9ef8-0b7b333fffdc
+		summarizeBy: none
+		sourceColumn: cat_loss_to_eof_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column cat_loss_to_eof_cp_pct
+		dataType: double
+		lineageTag: 7ca75c1e-c42d-481f-8dd6-a66e10528b94
+		summarizeBy: none
+		sourceColumn: cat_loss_to_eof_cp_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column nl_direct_gwp_meur
+		dataType: double
+		lineageTag: dab4e342-4bc7-441d-aa1e-25a168403374
+		summarizeBy: sum
+		sourceColumn: nl_direct_gwp_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column penetration_pct
+		dataType: double
+		lineageTag: a225133c-faef-40c7-b9bd-dc10c16a3dd6
+		summarizeBy: none
+		sourceColumn: penetration_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column density_eur
+		dataType: double
+		lineageTag: 5f0882b9-5227-4bc4-8348-2a285ec0bcab
+		summarizeBy: none
+		sourceColumn: density_eur
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_loss_ratio
+		dataType: double
+		lineageTag: 2573d2c3-e402-49c8-b463-8deb0a4c9d5f
+		summarizeBy: none
+		sourceColumn: net_loss_ratio
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_expense_ratio
+		dataType: double
+		lineageTag: c748a00a-ea14-4d37-80c2-43a0114bf1aa
+		summarizeBy: none
+		sourceColumn: net_expense_ratio
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_combined_ratio
+		dataType: double
+		lineageTag: a5961b41-9e5a-4990-a216-342260e286a0
+		summarizeBy: none
+		sourceColumn: net_combined_ratio
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition kpi_country_year = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("kpi_country_year")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

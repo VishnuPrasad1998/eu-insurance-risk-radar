@@ -1,0 +1,36 @@
+expression DatabricksHost = "<DATABRICKS_HOST>" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+	lineageTag: abbf2319-819a-4a0d-95b7-cf336de77574
+
+	annotation PBI_ResultType = Text
+
+expression DatabricksHttpPath = "<DATABRICKS_HTTP_PATH>" meta [IsParameterQuery = true, IsParameterQueryRequired = true, Type = type text]
+	lineageTag: 422bb774-b0dc-401b-a338-30adf6b26107
+
+	annotation PBI_ResultType = Text
+
+expression GetGold =
+		let
+		    GetGold = (name as text) as table =>
+		        let
+		            Data = Gold{[Name = name]}[Data],
+		            Clean = Table.RemoveColumns(Data, {"_row_hash", "_loaded_at"}, MissingField.Ignore)
+		        in
+		            Clean
+		in
+		    GetGold
+	lineageTag: 6f13e4a8-5bcb-42ae-bb34-97c251e23834
+
+	annotation PBI_ResultType = Function
+
+expression Gold =
+		let
+		    Source = Databricks.Catalogs(DatabricksHost, DatabricksHttpPath,
+		        [Catalog = null, Database = null, EnableAutomaticProxyDiscovery = null]),
+		    Catalog = Source{[Name = "risk_radar"]}[Data],
+		    Schema = Catalog{[Name = "gold"]}[Data]
+		in
+		    Schema
+	lineageTag: 725de37c-4858-4665-b404-7a119fed7e07
+
+	annotation PBI_ResultType = Table
+

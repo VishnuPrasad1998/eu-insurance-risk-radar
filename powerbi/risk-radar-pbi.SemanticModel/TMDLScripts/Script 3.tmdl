@@ -1,0 +1,90 @@
+createOrReplace
+
+	ref table _Measures
+
+		/// Last quarter end in context with a published SCR ratio on the 'All undertakings' row
+		measure 'Published Date Key' = CALCULATE ( MAX ( fact_solvency[date_key] ), fact_solvency[undertaking_type_key] = "all", NOT ISBLANK ( fact_solvency[scr_ratio_published] ) )
+			formatString: 0
+			displayFolder: Helpers
+			isHidden
+
+		/// Published SCR ratio (R0620, All undertaking types); one country only, last quarter in context
+		measure 'SCR Ratio Published' =
+				VAR d = [Published Date Key]
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ),
+				        CALCULATE (
+				            MAX ( fact_solvency[scr_ratio_published] ),
+				            fact_solvency[date_key] = d,
+				            fact_solvency[undertaking_type_key] = "all"
+				        )
+				    )
+			formatString: 0.00
+			displayFolder: Q3 Solvency
+
+		/// K17 · published MCR ratio (R0640, All undertaking types); one country only
+		measure 'MCR Ratio Published' =
+				VAR d = [Published Date Key]
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ),
+				        CALCULATE (
+				            MAX ( fact_solvency[mcr_ratio_published] ),
+				            fact_solvency[date_key] = d,
+				            fact_solvency[undertaking_type_key] = "all"
+				        )
+				    )
+			formatString: 0.00
+			displayFolder: Q3 Solvency
+
+		/// K15 · published P90 - P10 of SCR ratios across insurers (All undertaking types); one country only
+		measure 'SCR Spread P90-P10' =
+				VAR d = [Published Date Key]
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ),
+				        CALCULATE (
+				            MAX ( fact_solvency[scr_ratio_p90] ) - MAX ( fact_solvency[scr_ratio_p10] ),
+				            fact_solvency[date_key] = d,
+				            fact_solvency[undertaking_type_key] = "all"
+				        )
+				    )
+			formatString: 0.00
+			displayFolder: Q3 Solvency
+
+		/// K14 · published SCR ratio minus the previous quarter's (All undertaking types); blank if that quarter is missing
+		measure 'SCR Ratio QoQ' =
+				VAR d = [Published Date Key]
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ) && NOT ISBLANK ( d ),
+				        VAR prevEnd = EOMONTH ( DATE ( INT ( d / 10000 ), INT ( MOD ( d, 10000 ) / 100 ), 1 ), -3 )
+				        VAR p = YEAR ( prevEnd ) * 10000 + MONTH ( prevEnd ) * 100 + DAY ( prevEnd )
+				        VAR cur = CALCULATE ( MAX ( fact_solvency[scr_ratio_published] ), fact_solvency[date_key] = d, fact_solvency[undertaking_type_key] = "all" )
+				        VAR prev = CALCULATE ( MAX ( fact_solvency[scr_ratio_published] ), REMOVEFILTERS ( dim_date ), fact_solvency[date_key] = p, fact_solvency[undertaking_type_key] = "all" )
+				        RETURN
+				            IF ( NOT ISBLANK ( prev ), cur - prev )
+				    )
+			formatString: +0.00;-0.00;0.00
+			displayFolder: Q3 Solvency
+
+		/// K16 · (Tier 1 unrestricted + restricted) / eligible own funds; rows missing either tier 1 part are left out of the numerator, as in gold
+		measure 'Tier 1 Share %' =
+				VAR d = CALCULATE ( MAX ( fact_solvency[date_key] ), NOT ISBLANK ( fact_solvency[eligible_own_funds_scr_meur] ) )
+				RETURN
+				    CALCULATE (
+				        DIVIDE (
+				            SUMX (
+				                fact_solvency,
+				                VAR u = fact_solvency[eof_tier1_unrestricted_meur]
+				                VAR r = fact_solvency[eof_tier1_restricted_meur]
+				                RETURN
+				                    IF ( NOT ISBLANK ( u ) && NOT ISBLANK ( r ), u + r )
+				            ),
+				            SUM ( fact_solvency[eligible_own_funds_scr_meur] )
+				        ),
+				        fact_solvency[date_key] = d
+				    )
+			formatString: 0.0%
+			displayFolder: Q3 Solvency

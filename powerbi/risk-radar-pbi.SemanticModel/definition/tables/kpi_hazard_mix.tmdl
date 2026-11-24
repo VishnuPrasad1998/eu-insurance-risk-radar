@@ -1,0 +1,67 @@
+table kpi_hazard_mix
+	lineageTag: 68bdba0d-ea90-4f77-8531-a92bc6cee885
+
+	column country_key
+		dataType: string
+		lineageTag: f598051a-f37f-4c17-bf84-eab83e8b381f
+		summarizeBy: none
+		sourceColumn: country_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column hazard_key
+		dataType: string
+		lineageTag: 93f2d110-3329-4e76-99c5-0448cad6992b
+		summarizeBy: none
+		sourceColumn: hazard_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column hazard_label
+		dataType: string
+		lineageTag: 4da508d9-7997-492a-95f0-83a88fd0d3e0
+		summarizeBy: none
+		sourceColumn: hazard_label
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_loss_meur
+		dataType: double
+		lineageTag: 183959c5-4f69-4121-9377-00eb14e8a248
+		summarizeBy: sum
+		sourceColumn: total_loss_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column share_of_country_pct
+		dataType: double
+		lineageTag: 80ab86cb-de5a-43ec-a772-8222b649de65
+		summarizeBy: none
+		sourceColumn: share_of_country_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column insured_loss_meur
+		dataType: double
+		lineageTag: f2249150-0fc0-4624-a529-ee4558cfbb82
+		summarizeBy: sum
+		sourceColumn: insured_loss_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition kpi_hazard_mix = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("kpi_hazard_mix")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,24 @@
+EVALUATE
+VAR k =
+    ADDCOLUMNS (
+        SUMMARIZE ( kpi_country_quarter, dim_country[country_key], dim_date[date_key] ),
+        "g0", CALCULATE ( MAX ( kpi_country_quarter[scr_ratio_recomputed] ) ), "m0", [SCR Ratio],
+        "g1", CALCULATE ( MAX ( kpi_country_quarter[scr_ratio_published] ) ), "m1", [SCR Ratio Published],
+        "g2", CALCULATE ( MAX ( kpi_country_quarter[scr_ratio_qoq] ) ), "m2", [SCR Ratio QoQ],
+        "g3", CALCULATE ( MAX ( kpi_country_quarter[scr_ratio_p90_p10_spread] ) ), "m3", [SCR Spread P90-P10],
+        "g4", CALCULATE ( MAX ( kpi_country_quarter[tier1_share_pct] ) ), "m4", [Tier 1 Share %] * 100,
+        "g5", CALCULATE ( MAX ( kpi_country_quarter[mcr_ratio_published] ) ), "m5", [MCR Ratio Published],
+        "g6", CALCULATE ( MAX ( kpi_country_quarter[mcr_ratio_recomputed] ) ), "m6", [MCR Ratio],
+        "g7", CALCULATE ( MAX ( kpi_country_quarter[net_combined_ratio_ytd] ) ), "m7", [Net Combined Ratio YTD]
+    )
+RETURN
+    UNION (
+        ROW ( "kpi", "K13 SCR ratio", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g0] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g0] - [m0] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "SCR ratio published", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g1] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g1] - [m1] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K14 SCR ratio QoQ", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g2] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g2] - [m2] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K15 spread P90-P10", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g3] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g3] - [m3] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K16 tier 1 share", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g4] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g4] - [m4] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K17 MCR published", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g5] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g5] - [m5] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K17 MCR recomputed", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g6] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g6] - [m6] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K18 combined ratio YTD", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g7] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g7] - [m7] ) > 0.001 ) ) + 0 )
+    )

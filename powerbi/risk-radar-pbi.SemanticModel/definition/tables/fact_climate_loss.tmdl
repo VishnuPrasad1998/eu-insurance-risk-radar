@@ -1,0 +1,74 @@
+table fact_climate_loss
+	lineageTag: b68d2ce0-8b5a-4f34-9a14-8dda03b0fce9
+
+	column country_key
+		dataType: string
+		isHidden
+		lineageTag: abbf5e91-1398-4f08-9b65-36d6e8209edd
+		summarizeBy: none
+		sourceColumn: country_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 5957d2bb-8daf-461b-bbf6-7d826268112a
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_loss_meur
+		dataType: double
+		lineageTag: 20843bbc-a8b2-421d-814a-89dc61aadcb5
+		summarizeBy: sum
+		sourceColumn: total_loss_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column insured_loss_meur
+		dataType: double
+		lineageTag: 83fd3c46-8dcf-4742-8523-6dfb034fcb96
+		summarizeBy: sum
+		sourceColumn: insured_loss_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fatalities
+		dataType: int64
+		formatString: 0
+		lineageTag: ec4cbf90-9c06-43bd-9bfe-03c1834d73fc
+		summarizeBy: sum
+		sourceColumn: fatalities
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_loss_blank
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 95672718-4fe6-4260-b3a7-3bd9e38bf167
+		summarizeBy: none
+		sourceColumn: total_loss_blank
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_climate_loss = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("fact_climate_loss")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

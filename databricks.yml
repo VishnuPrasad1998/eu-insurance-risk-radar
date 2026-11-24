@@ -27,3 +27,7 @@ permissions:
 targets:
   prod:
     default: true
+
+sync:
+  exclude:
+    - powerbi/**

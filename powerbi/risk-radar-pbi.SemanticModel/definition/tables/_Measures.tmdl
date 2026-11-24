@@ -1,0 +1,497 @@
+table _Measures
+	lineageTag: 54656ae3-53ab-4557-bf1d-eaeeec359f8c
+
+	/// K1 · CATDAT total climate loss, million EUR, 2024 prices
+	measure 'Total Loss (m EUR)' = SUM ( fact_climate_loss[total_loss_meur] )
+		formatString: #,0
+		displayFolder: Q1 Climate
+		lineageTag: 157942a9-7cb4-4f0a-929b-aaafcb072013
+
+	/// K2 · insured part of K1
+	measure 'Insured Loss (m EUR)' = SUM ( fact_climate_loss[insured_loss_meur] )
+		formatString: #,0
+		displayFolder: Q1 Climate
+		lineageTag: 3076a418-7f9d-4e55-8184-b54016adc8b9
+
+	/// K1 - K2
+	measure 'Uninsured Loss (m EUR)' = [Total Loss (m EUR)] - [Insured Loss (m EUR)]
+		formatString: #,0
+		displayFolder: Q1 Climate
+		lineageTag: ad7027f5-587c-464a-84e6-6e3d8293c728
+
+	/// K3 · ratio of sums: uninsured / total (blank when total is 0)
+	measure 'Protection Gap %' = DIVIDE ( [Uninsured Loss (m EUR)], [Total Loss (m EUR)] )
+		formatString: 0.0%
+		displayFolder: Q1 Climate
+		lineageTag: 76f9d13f-e214-4c11-aca9-3523d770eb52
+
+	/// K5 · insured / total, ratio of sums (use with a year range)
+	measure 'Insured Share %' = DIVIDE ( [Insured Loss (m EUR)], [Total Loss (m EUR)] )
+		formatString: 0.0%
+		displayFolder: Q1 Climate
+		lineageTag: 112d9ce7-f1ce-46a0-b4f7-788f4b204dab
+
+	/// K4 · K3 over the 10 years ending in the last loss year in context; blank if fewer than 10 years
+	measure 'Protection Gap 10y %' =
+			VAR y = INT ( CALCULATE ( MAX ( fact_climate_loss[date_key] ) ) / 10000 )
+			VAR yrs =
+			    CALCULATE (
+			        DISTINCTCOUNT ( fact_climate_loss[date_key] ),
+			        REMOVEFILTERS ( dim_date ),
+			        dim_date[year] >= y - 9,
+			        dim_date[year] <= y
+			    )
+			VAR gap =
+			    CALCULATE (
+			        [Protection Gap %],
+			        REMOVEFILTERS ( dim_date ),
+			        dim_date[year] >= y - 9,
+			        dim_date[year] <= y
+			    )
+			RETURN
+			    IF ( yrs = 10, gap )
+		formatString: 0.0%
+		displayFolder: Q1 Climate
+		lineageTag: 89e38885-3ce3-4c0c-8571-8b9321fef651
+
+	/// K6 · ratio of sums over country-years that have both losses and population
+	measure 'Uninsured Loss per Capita (EUR)' =
+			VAR t =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+			        "@num", [Uninsured Loss (m EUR)] * 1000000,
+			        "@den", [Population]
+			    )
+			VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+			RETURN
+			    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+		formatString: #,0.0
+		displayFolder: Q1 Climate
+		lineageTag: a79917c1-6d90-477c-8c05-ef2f92f6114d
+
+	/// K7 · losses converted to current prices with the GDP deflator first (price_factor_to_current)
+	measure 'Uninsured Loss % GDP' =
+			VAR t =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+			        "@num", [Uninsured Loss (m EUR)] * DIVIDE ( [GDP Deflator], CALCULATE ( [GDP Deflator], dim_date[year] = 2024 ) ),
+			        "@den", [GDP (m EUR)]
+			    )
+			VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+			RETURN
+			    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+		formatString: 0.000%
+		displayFolder: Q1 Climate
+		lineageTag: 9b56e314-ff49-4ac6-ae2d-efe78f34318e
+
+	/// K8 · share of the country's 1980-2024 losses per hazard
+	measure 'Hazard Share %' =
+			DIVIDE (
+			    SUM ( fact_climate_loss_hazard[total_loss_meur] ),
+			    CALCULATE ( SUM ( fact_climate_loss_hazard[total_loss_meur] ), REMOVEFILTERS ( dim_hazard ) )
+			)
+		formatString: 0.0%
+		displayFolder: Q1 Climate
+		lineageTag: c431a97e-877c-4ddd-b656-9320c69afdd5
+
+	/// S.05.01 R0300, non-life, Q4 year-to-date = full year
+	measure 'NL Net Earned Premium FY (m EUR)' = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0300", dim_date[is_year_end] = TRUE () )
+		formatString: #,0
+		displayFolder: Q2 Market burden
+		lineageTag: 55e2b3ba-691d-45e0-98bd-430999aebb42
+
+	/// S.05.01 R0110, non-life, Q4 year-to-date
+	measure 'NL Direct GWP FY (m EUR)' = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0110", dim_date[is_year_end] = TRUE () )
+		formatString: #,0
+		displayFolder: Q2 Market burden
+		lineageTag: 51a871a1-0cf6-408d-94d7-4387d1ba2b38
+
+	/// S.05.01 R0400, Q4 year-to-date
+	measure 'NL Net Claims FY (m EUR)' = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0400", dim_date[is_year_end] = TRUE () )
+		formatString: #,0
+		displayFolder: Q2 Market burden
+		lineageTag: 28cf271d-6611-4170-99b1-e0ebc91e426d
+
+	/// S.05.01 R0550, Q4 year-to-date
+	measure 'NL Expenses FY (m EUR)' = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0550", dim_date[is_year_end] = TRUE () )
+		formatString: #,0
+		displayFolder: Q2 Market burden
+		lineageTag: cb095972-a1a9-470c-965a-f42b3f55a8e1
+
+	/// R0540 summed over undertaking types (the 'all' rows carry no amounts), at year end
+	measure 'Eligible Own Funds Q4 (m EUR)' = CALCULATE ( SUM ( fact_solvency[eligible_own_funds_scr_meur] ), dim_date[is_year_end] = TRUE () )
+		formatString: #,0
+		displayFolder: Q2 Market burden
+		lineageTag: 8d4a9a0b-badd-4458-a2e4-b4fea1fc7919
+
+	/// K9 · insured climate loss / non-life net earned premium (Doc 1 definition, 2024-price losses)
+	measure 'Cat Burden %' =
+			VAR t =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+			        "@num", [Insured Loss (m EUR)],
+			        "@den", [NL Net Earned Premium FY (m EUR)]
+			    )
+			VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+			RETURN
+			    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+		formatString: 0.0%
+		displayFolder: Q2 Market burden
+		lineageTag: 5859be91-1758-4edd-9e6c-0145d3e814a5
+
+	/// K10 · insured climate loss / Q4 eligible own funds of all local insurers
+	measure 'Cat Loss to Own Funds %' =
+			VAR t =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+			        "@num", [Insured Loss (m EUR)],
+			        "@den", [Eligible Own Funds Q4 (m EUR)]
+			    )
+			VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+			RETURN
+			    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+		formatString: 0.0%
+		displayFolder: Q2 Market burden
+		lineageTag: ee918a38-1c37-4428-9cc9-b84f7dd887c8
+
+	/// K11 · direct non-life GWP / GDP
+	measure 'Penetration %' =
+			VAR t =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+			        "@num", [NL Direct GWP FY (m EUR)],
+			        "@den", [GDP (m EUR)]
+			    )
+			VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+			RETURN
+			    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+		formatString: 0.00%
+		displayFolder: Q2 Market burden
+		lineageTag: b61ed8af-96df-4384-9a6b-7782dd9b2944
+
+	/// K12 · direct non-life GWP per inhabitant
+	measure 'Density (EUR)' =
+			VAR t =
+			    ADDCOLUMNS (
+			        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+			        "@num", [NL Direct GWP FY (m EUR)] * 1000000,
+			        "@den", [Population]
+			    )
+			VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+			RETURN
+			    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+		formatString: #,0
+		displayFolder: Q2 Market burden
+		lineageTag: 50c3fd29-63d9-464a-9d52-c537f17e6827
+
+	/// K18 full year · net claims / net earned premium
+	measure 'Net Loss Ratio FY' = DIVIDE ( [NL Net Claims FY (m EUR)], [NL Net Earned Premium FY (m EUR)] )
+		formatString: 0.0%
+		displayFolder: Q2 Market burden
+		lineageTag: 9f512f53-e185-4a68-a040-328da0997333
+
+	/// K18 full year · expenses / net earned premium
+	measure 'Net Expense Ratio FY' = DIVIDE ( [NL Expenses FY (m EUR)], [NL Net Earned Premium FY (m EUR)] )
+		formatString: 0.0%
+		displayFolder: Q2 Market burden
+		lineageTag: 5f0a19ba-2451-4655-abf6-b928680ccb2f
+
+	/// K18 full year · (claims + expenses) / net earned premium
+	measure 'Net Combined Ratio FY' =
+			VAR c = [NL Net Claims FY (m EUR)]
+			VAR x = [NL Expenses FY (m EUR)]
+			RETURN
+			    IF ( NOT ISBLANK ( c ) && NOT ISBLANK ( x ), DIVIDE ( c + x, [NL Net Earned Premium FY (m EUR)] ) )
+		formatString: 0.0%
+		displayFolder: Q2 Market burden
+		lineageTag: 665abce5-4e61-4a3a-9859-ffe798b2924e
+
+	/// Last quarter end in context that has SCR amounts
+	measure 'Solvency Date Key' = CALCULATE ( MAX ( fact_solvency[date_key] ), NOT ISBLANK ( fact_solvency[scr_meur] ) )
+		formatString: 0
+		isHidden
+		displayFolder: Helpers
+		lineageTag: 1571dc6e-43be-4d10-83c8-796c3309aa6c
+
+	/// Last quarter end in context with a published SCR ratio on the 'All undertakings' row
+	measure 'Published Date Key' = CALCULATE ( MAX ( fact_solvency[date_key] ), fact_solvency[undertaking_type_key] = "all", NOT ISBLANK ( fact_solvency[scr_ratio_published] ) )
+		formatString: 0
+		isHidden
+		displayFolder: Helpers
+		lineageTag: 03ba970c-be61-4763-8dd5-e2c62957a4d0
+
+	/// Last quarter end in context with underwriting data
+	measure 'UW Date Key' = CALCULATE ( MAX ( fact_underwriting[date_key] ), fact_underwriting[item_key] = "S.05.01|R0300" )
+		formatString: 0
+		isHidden
+		displayFolder: Helpers
+		lineageTag: ff144a81-e544-4626-a384-2e3d2bca8737
+
+	/// K13 · eligible own funds / SCR, ratio of sums over undertaking types, at the last quarter in context
+	measure 'SCR Ratio' =
+			VAR d = [Solvency Date Key]
+			RETURN
+			    CALCULATE (
+			        DIVIDE ( SUM ( fact_solvency[eligible_own_funds_scr_meur] ), SUM ( fact_solvency[scr_meur] ) ),
+			        fact_solvency[date_key] = d
+			    )
+		formatString: 0.00
+		displayFolder: Q3 Solvency
+		lineageTag: 42414aff-c70e-49cd-b601-4b330a85291d
+
+	/// K16 · (Tier 1 unrestricted + restricted) / eligible own funds; rows missing either tier 1 part are left out of the numerator, as in gold
+	measure 'Tier 1 Share %' =
+			VAR d = CALCULATE ( MAX ( fact_solvency[date_key] ), NOT ISBLANK ( fact_solvency[eligible_own_funds_scr_meur] ) )
+			RETURN
+			    CALCULATE (
+			        DIVIDE (
+			            SUMX (
+			                fact_solvency,
+			                VAR u = fact_solvency[eof_tier1_unrestricted_meur]
+			                VAR r = fact_solvency[eof_tier1_restricted_meur]
+			                RETURN
+			                    IF ( NOT ISBLANK ( u ) && NOT ISBLANK ( r ), u + r )
+			            ),
+			            SUM ( fact_solvency[eligible_own_funds_scr_meur] )
+			        ),
+			        fact_solvency[date_key] = d
+			    )
+		formatString: 0.0%
+		displayFolder: Q3 Solvency
+		lineageTag: c1a5e5a6-63cf-4013-b645-1d0fc8f4ea7c
+
+	/// K17 recomputed · eligible own funds for MCR / MCR, last quarter in context
+	measure 'MCR Ratio' =
+			VAR d = [Solvency Date Key]
+			RETURN
+			    CALCULATE (
+			        DIVIDE ( SUM ( fact_solvency[eligible_own_funds_mcr_meur] ), SUM ( fact_solvency[mcr_meur] ) ),
+			        fact_solvency[date_key] = d
+			    )
+		formatString: 0.00
+		displayFolder: Q3 Solvency
+		lineageTag: 134d6106-78c6-4f0c-b856-ef87aba53a36
+
+	/// Published SCR ratio (R0620, All undertaking types); one country only, last quarter in context
+	measure 'SCR Ratio Published' =
+			VAR d = [Published Date Key]
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_country[country_key] ),
+			        CALCULATE (
+			            MAX ( fact_solvency[scr_ratio_published] ),
+			            fact_solvency[date_key] = d,
+			            fact_solvency[undertaking_type_key] = "all"
+			        )
+			    )
+		formatString: 0.00
+		displayFolder: Q3 Solvency
+		lineageTag: 7d5cb265-5e90-45c1-8cbb-7e43c4c5b0d2
+
+	/// K17 · published MCR ratio (R0640, All undertaking types); one country only
+	measure 'MCR Ratio Published' =
+			VAR d = [Published Date Key]
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_country[country_key] ),
+			        CALCULATE (
+			            MAX ( fact_solvency[mcr_ratio_published] ),
+			            fact_solvency[date_key] = d,
+			            fact_solvency[undertaking_type_key] = "all"
+			        )
+			    )
+		formatString: 0.00
+		displayFolder: Q3 Solvency
+		lineageTag: 613df039-8a3e-4098-abd0-f617e44b20f8
+
+	/// K15 · published P90 - P10 of SCR ratios across insurers (All undertaking types); one country only
+	measure 'SCR Spread P90-P10' =
+			VAR d = [Published Date Key]
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_country[country_key] ),
+			        CALCULATE (
+			            MAX ( fact_solvency[scr_ratio_p90] ) - MAX ( fact_solvency[scr_ratio_p10] ),
+			            fact_solvency[date_key] = d,
+			            fact_solvency[undertaking_type_key] = "all"
+			        )
+			    )
+		formatString: 0.00
+		displayFolder: Q3 Solvency
+		lineageTag: fa0bb89e-8c6a-4e1c-8f4a-73d967e4e22c
+
+	/// K14 · published SCR ratio minus the previous quarter's (All undertaking types); blank if that quarter is missing
+	measure 'SCR Ratio QoQ' =
+			VAR d = [Published Date Key]
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_country[country_key] ) && NOT ISBLANK ( d ),
+			        VAR prevEnd = EOMONTH ( DATE ( INT ( d / 10000 ), INT ( MOD ( d, 10000 ) / 100 ), 1 ), -3 )
+			        VAR p = YEAR ( prevEnd ) * 10000 + MONTH ( prevEnd ) * 100 + DAY ( prevEnd )
+			        VAR cur = CALCULATE ( MAX ( fact_solvency[scr_ratio_published] ), fact_solvency[date_key] = d, fact_solvency[undertaking_type_key] = "all" )
+			        VAR prev = CALCULATE ( MAX ( fact_solvency[scr_ratio_published] ), REMOVEFILTERS ( dim_date ), fact_solvency[date_key] = p, fact_solvency[undertaking_type_key] = "all" )
+			        RETURN
+			            IF ( NOT ISBLANK ( prev ), cur - prev )
+			    )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: Q3 Solvency
+		lineageTag: f06b8324-da31-4300-9c12-9e4a0a6505fb
+
+	/// K18 year to date · net claims / net earned premium, last quarter in context
+	measure 'Net Loss Ratio YTD' =
+			VAR d = [UW Date Key]
+			VAR e = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0300", fact_underwriting[date_key] = d )
+			VAR c = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0400", fact_underwriting[date_key] = d )
+			VAR x = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0550", fact_underwriting[date_key] = d )
+			RETURN
+			    DIVIDE ( c, e )
+		formatString: 0.0%
+		displayFolder: Q3 Solvency
+		lineageTag: 2d393923-1fdd-49e0-a2db-e8948ca54444
+
+	/// K18 year to date · expenses / net earned premium
+	measure 'Net Expense Ratio YTD' =
+			VAR d = [UW Date Key]
+			VAR e = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0300", fact_underwriting[date_key] = d )
+			VAR c = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0400", fact_underwriting[date_key] = d )
+			VAR x = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0550", fact_underwriting[date_key] = d )
+			RETURN
+			    DIVIDE ( x, e )
+		formatString: 0.0%
+		displayFolder: Q3 Solvency
+		lineageTag: 8a0781c1-5688-4366-8cac-8f44c61aa2d7
+
+	/// K18 year to date · (claims + expenses) / net earned premium
+	measure 'Net Combined Ratio YTD' =
+			VAR d = [UW Date Key]
+			VAR e = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0300", fact_underwriting[date_key] = d )
+			VAR c = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0400", fact_underwriting[date_key] = d )
+			VAR x = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0550", fact_underwriting[date_key] = d )
+			RETURN
+			    IF ( NOT ISBLANK ( c ) && NOT ISBLANK ( x ), DIVIDE ( c + x, e ) )
+		formatString: 0.0%
+		displayFolder: Q3 Solvency
+		lineageTag: 1d49fc0d-302c-4f4d-8902-44a81464f42f
+
+	/// Last month end in context in kpi_rates_month
+	measure 'Rates Date Key' = MAX ( kpi_rates_month[date_key] )
+		formatString: 0
+		isHidden
+		displayFolder: Helpers
+		lineageTag: 17375566-de0f-45ba-a2f6-afb6363dad6a
+
+	/// K19 · EIOPA euro risk-free 10y basic spot rate, last month in context
+	measure 'EUR RFR 10y %' =
+			VAR d = [Rates Date Key]
+			RETURN
+			    CALCULATE ( MAX ( kpi_rates_month[eur_rfr_10y_pct] ), kpi_rates_month[date_key] = d ) / 100
+		formatString: 0.000%
+		displayFolder: Rates
+		lineageTag: 8b3c4be4-5379-44c8-9bd4-5f28c01f8f58
+
+	/// K19 · 20y minus 2y spot, basis points
+	measure 'EUR RFR Slope 20y-2y (bp)' =
+			VAR d = [Rates Date Key]
+			RETURN
+			    CALCULATE ( MAX ( kpi_rates_month[eur_rfr_slope_20y_2y_bp] ), kpi_rates_month[date_key] = d )
+		formatString: 0.0
+		displayFolder: Rates
+		lineageTag: 35c35c6e-1d21-4f0c-8935-130cc80cc038
+
+	/// K19 · EIOPA volatility adjustment, basis points
+	measure 'Volatility Adjustment (bp)' =
+			VAR d = [Rates Date Key]
+			RETURN
+			    CALCULATE ( MAX ( kpi_rates_month[va_bp] ), kpi_rates_month[date_key] = d )
+		formatString: 0
+		displayFolder: Rates
+		lineageTag: 40f5856a-326c-4489-8eae-5a1817af169f
+
+	/// ECB AAA 10y yield converted to annual compounding: exp(r) - 1
+	measure 'ECB AAA 10y % (annual)' =
+			VAR d = [Rates Date Key]
+			RETURN
+			    CALCULATE ( MAX ( kpi_rates_month[ecb_aaa_10y_annual_pct] ), kpi_rates_month[date_key] = d ) / 100
+		formatString: 0.000%
+		displayFolder: Rates
+		lineageTag: e3429d18-0c01-4a8e-a197-6ff94b7341ba
+
+	/// K20 · EIOPA 10y risk-free minus ECB AAA 10y (annual), basis points
+	measure 'RFR minus ECB AAA 10y (bp)' =
+			VAR d = [Rates Date Key]
+			RETURN
+			    CALCULATE ( MAX ( kpi_rates_month[rfr_minus_ecb_aaa_10y_bp] ), kpi_rates_month[date_key] = d )
+		formatString: +0.0;-0.0;0.0
+		displayFolder: Rates
+		lineageTag: fd145bda-023a-4f07-bf4b-22a6446c5fdf
+
+	/// Distinct document pages where a theme was found (2-of-3 vote)
+	measure 'Theme Pages' = COUNTROWS ( SUMMARIZE ( fact_risk_theme, fact_risk_theme[doc_id], fact_risk_theme[page_no] ) )
+		formatString: #,0
+		displayFolder: Risk themes
+		lineageTag: 620e8068-aba5-46ac-ad16-bcb066eb23dc
+
+	/// Rows of fact_risk_theme: page x theme x country
+	measure 'Theme Rows' = COUNTROWS ( fact_risk_theme )
+		formatString: #,0
+		displayFolder: Risk themes
+		lineageTag: 82ac128d-fc0e-461a-b82b-de4bf6a942dd
+
+	/// Pages where the voted severity is high
+	measure 'High Severity Pages' = CALCULATE ( [Theme Pages], fact_risk_theme[severity] = "high" )
+		formatString: #,0
+		displayFolder: Risk themes
+		lineageTag: 46e214a7-dce8-4ad8-9897-6c3c49ce5960
+
+	/// Average number of models that agreed (2 or 3)
+	measure 'Avg Votes' = AVERAGE ( fact_risk_theme[votes] )
+		formatString: 0.00
+		displayFolder: Risk themes
+		lineageTag: 9eff17bb-d7c4-4be1-b347-07f7334e9d87
+
+	/// Distinct countries named for a theme (EEA = none named, excluded)
+	measure 'Countries Named' = CALCULATE ( DISTINCTCOUNT ( fact_risk_theme[country_key] ), fact_risk_theme[country_key] <> "EEA" )
+		formatString: 0
+		displayFolder: Risk themes
+		lineageTag: c55b904b-437c-417a-9b93-5d88bba8f5b8
+
+	/// fact_macro population (Eurostat)
+	measure Population = SUM ( fact_macro[population] )
+		formatString: #,0
+		displayFolder: Helpers
+		lineageTag: 601e40c9-44ef-4725-b8de-b2ba39e71dd9
+
+	/// fact_macro GDP, current prices
+	measure 'GDP (m EUR)' = SUM ( fact_macro[gdp_meur] )
+		formatString: #,0
+		displayFolder: Helpers
+		lineageTag: 6189b03c-f7f4-4180-ad74-ab9f62c850db
+
+	/// fact_macro GDP deflator (index)
+	measure 'GDP Deflator' = SUM ( fact_macro[gdp_deflator] )
+		formatString: 0.00
+		isHidden
+		displayFolder: Helpers
+		lineageTag: 6ce9c976-70a3-4af1-9d9e-da72922fa218
+
+	column Column1
+		dataType: string
+		isHidden
+		lineageTag: f1aef781-6061-499f-a64e-0e85fef9db68
+		summarizeBy: none
+		sourceColumn: Column1
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				  Source = Table.FromRows(Json.Document(Binary.Decompress(Binary.FromText("i44FAA==", BinaryEncoding.Base64), Compression.Deflate)), let _t = ((type nullable text) meta [Serialized.Text = true]) in type table [Column1 = _t])
+				in
+				  Source
+
+	annotation PBI_ResultType = Table
+

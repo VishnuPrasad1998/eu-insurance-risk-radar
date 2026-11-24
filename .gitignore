@@ -20,3 +20,8 @@ data/
 # --- keys ---
 *.pem
 *.key
+
+# Power BI project
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+*.pbix

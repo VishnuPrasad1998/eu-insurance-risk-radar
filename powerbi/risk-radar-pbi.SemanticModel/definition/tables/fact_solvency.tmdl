@@ -1,0 +1,276 @@
+table fact_solvency
+	lineageTag: db1b980c-6263-453b-a739-0142ae20f9a7
+
+	column country_key
+		dataType: string
+		isHidden
+		lineageTag: d9bf7227-a51c-4498-b5fb-b89770705220
+		summarizeBy: none
+		sourceColumn: country_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 669e6a6e-eeeb-4d73-8a84-c3d9fb36e5c0
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column undertaking_type_key
+		dataType: string
+		isHidden
+		lineageTag: a1294b02-9bcc-47df-8a01-be3756ac6c8e
+		summarizeBy: none
+		sourceColumn: undertaking_type_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column available_own_funds_scr_meur
+		dataType: double
+		lineageTag: 3265b4f6-3d0f-40ab-bcf4-34c019803307
+		summarizeBy: sum
+		sourceColumn: available_own_funds_scr_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column available_own_funds_mcr_meur
+		dataType: double
+		lineageTag: 74892a50-6235-4ce7-911c-3c8d5ba3810f
+		summarizeBy: sum
+		sourceColumn: available_own_funds_mcr_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eligible_own_funds_scr_meur
+		dataType: double
+		lineageTag: 97f72a8d-18c3-4b98-a801-e15d29f65e4c
+		summarizeBy: sum
+		sourceColumn: eligible_own_funds_scr_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eligible_own_funds_mcr_meur
+		dataType: double
+		lineageTag: 61128e68-fac3-4239-9de1-6a66716b3ebb
+		summarizeBy: sum
+		sourceColumn: eligible_own_funds_mcr_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_meur
+		dataType: double
+		lineageTag: 25a32f4d-5566-4c22-9f21-e7f5065d8614
+		summarizeBy: sum
+		sourceColumn: scr_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mcr_meur
+		dataType: double
+		lineageTag: df27680a-866a-4cf6-9ab3-7425d0c80da1
+		summarizeBy: sum
+		sourceColumn: mcr_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eof_tier1_unrestricted_meur
+		dataType: double
+		lineageTag: 34af0aed-ea1e-46ab-a538-305d2571e8ad
+		summarizeBy: sum
+		sourceColumn: eof_tier1_unrestricted_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eof_tier1_restricted_meur
+		dataType: double
+		lineageTag: 3fa5ca18-3013-452f-89bf-ed3c42923933
+		summarizeBy: sum
+		sourceColumn: eof_tier1_restricted_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eof_tier2_meur
+		dataType: double
+		lineageTag: c64ea85f-b5c6-4f31-8aad-dd109a024e59
+		summarizeBy: sum
+		sourceColumn: eof_tier2_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eof_tier3_meur
+		dataType: double
+		lineageTag: 354a0efe-337a-4bf5-aa9d-c03ecef641d2
+		summarizeBy: sum
+		sourceColumn: eof_tier3_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_published
+		dataType: double
+		lineageTag: 594afe68-4912-4b70-b82c-29c30c2756d3
+		summarizeBy: none
+		sourceColumn: scr_ratio_published
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_p10
+		dataType: double
+		lineageTag: 192e7424-f328-4957-a5f5-c9ce21a1f2e9
+		summarizeBy: none
+		sourceColumn: scr_ratio_p10
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_p25
+		dataType: double
+		lineageTag: ee1f1a6e-4128-4441-a33a-4e8c120af1b5
+		summarizeBy: none
+		sourceColumn: scr_ratio_p25
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_p50
+		dataType: double
+		lineageTag: d5408e4e-9964-4ff8-b64f-b64ad9daadd1
+		summarizeBy: none
+		sourceColumn: scr_ratio_p50
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_p75
+		dataType: double
+		lineageTag: e848943a-9877-4182-aebb-a010ac307289
+		summarizeBy: none
+		sourceColumn: scr_ratio_p75
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_p90
+		dataType: double
+		lineageTag: 87646431-2b7b-4f79-85ee-73ac38b603e8
+		summarizeBy: none
+		sourceColumn: scr_ratio_p90
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mcr_ratio_published
+		dataType: double
+		lineageTag: a92cb1bf-b7b7-42f5-bb6a-f4ef3f559718
+		summarizeBy: none
+		sourceColumn: mcr_ratio_published
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mcr_ratio_p10
+		dataType: double
+		lineageTag: 27c0dbdf-0593-4ef9-8dda-6241ebf10526
+		summarizeBy: none
+		sourceColumn: mcr_ratio_p10
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mcr_ratio_p25
+		dataType: double
+		lineageTag: 8248c18e-da90-4d19-9239-d15971f94bd6
+		summarizeBy: none
+		sourceColumn: mcr_ratio_p25
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mcr_ratio_p50
+		dataType: double
+		lineageTag: d247a9cf-2802-4cb4-9f44-76cbeec613ea
+		summarizeBy: none
+		sourceColumn: mcr_ratio_p50
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mcr_ratio_p75
+		dataType: double
+		lineageTag: 795c14dc-c4d9-4692-9863-a25198ebe1be
+		summarizeBy: none
+		sourceColumn: mcr_ratio_p75
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mcr_ratio_p90
+		dataType: double
+		lineageTag: 9a6a2099-a424-4da3-8fda-e8bff31a2218
+		summarizeBy: none
+		sourceColumn: mcr_ratio_p90
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_submissions
+		dataType: int64
+		formatString: 0
+		lineageTag: 68e1a65a-f701-4061-a234-a756b528a86b
+		summarizeBy: none
+		sourceColumn: n_submissions
+
+		annotation SummarizationSetBy = User
+
+	partition fact_solvency = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("fact_solvency")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

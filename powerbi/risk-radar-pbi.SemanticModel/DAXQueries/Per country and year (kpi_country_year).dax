@@ -1,0 +1,30 @@
+EVALUATE
+VAR k =
+    ADDCOLUMNS (
+        SUMMARIZE ( kpi_country_year, dim_country[country_key], dim_date[year] ),
+        "g0", CALCULATE ( MAX ( kpi_country_year[total_loss_meur] ) ), "m0", [Total Loss (m EUR)],
+        "g1", CALCULATE ( MAX ( kpi_country_year[insured_loss_meur] ) ), "m1", [Insured Loss (m EUR)],
+        "g2", CALCULATE ( MAX ( kpi_country_year[protection_gap_pct] ) ), "m2", [Protection Gap %] * 100,
+        "g3", CALCULATE ( MAX ( kpi_country_year[protection_gap_10y_pct] ) ), "m3", [Protection Gap 10y %] * 100,
+        "g4", CALCULATE ( MAX ( kpi_country_year[uninsured_per_capita_eur] ) ), "m4", [Uninsured Loss per Capita (EUR)],
+        "g5", CALCULATE ( MAX ( kpi_country_year[uninsured_pct_gdp] ) ), "m5", [Uninsured Loss % GDP] * 100,
+        "g6", CALCULATE ( MAX ( kpi_country_year[cat_burden_pct] ) ), "m6", [Cat Burden %] * 100,
+        "g7", CALCULATE ( MAX ( kpi_country_year[cat_loss_to_eof_pct] ) ), "m7", [Cat Loss to Own Funds %] * 100,
+        "g8", CALCULATE ( MAX ( kpi_country_year[penetration_pct] ) ), "m8", [Penetration %] * 100,
+        "g9", CALCULATE ( MAX ( kpi_country_year[density_eur] ) ), "m9", [Density (EUR)],
+        "g10", CALCULATE ( MAX ( kpi_country_year[net_combined_ratio] ) ), "m10", [Net Combined Ratio FY]
+    )
+RETURN
+    UNION (
+        ROW ( "kpi", "K1 total loss", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g0] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g0] - [m0] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K2 insured loss", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g1] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g1] - [m1] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K3 protection gap", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g2] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g2] - [m2] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K4 gap 10y", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g3] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g3] - [m3] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K6 uninsured per capita", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g4] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g4] - [m4] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K7 uninsured % GDP", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g5] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g5] - [m5] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K9 cat burden", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g6] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g6] - [m6] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K10 cat loss to own funds", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g7] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g7] - [m7] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K11 penetration", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g8] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g8] - [m8] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K12 density", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g9] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g9] - [m9] ) > 0.001 ) ) + 0 ),
+        ROW ( "kpi", "K18 combined ratio FY", "gold_values", COUNTROWS ( FILTER ( k, NOT ISBLANK ( [g10] ) ) ) + 0, "different", COUNTROWS ( FILTER ( k, ABS ( [g10] - [m10] ) > 0.001 ) ) + 0 )
+    )

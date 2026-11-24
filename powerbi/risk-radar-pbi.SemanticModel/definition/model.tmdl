@@ -1,0 +1,41 @@
+model Model
+	culture: en-IN
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	sourceQueryCulture: en-IN
+	valueFilterBehavior: independent
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["DatabricksHost","DatabricksHttpPath","Gold","GetGold","dim_country","dim_date","dim_document","dim_hazard","dim_item","dim_risk_theme","dim_series","dim_undertaking_type","fact_balance_sheet","fact_climate_loss","fact_climate_loss_hazard","fact_macro","fact_market_series","fact_rfr_curve","fact_risk_theme","fact_solvency","fact_underwriting","kpi_country_quarter","kpi_country_year","kpi_decade","kpi_hazard_mix","kpi_rates_month","_Measures"]
+
+annotation PBI_ProTooling = ["DaxQueryView_Desktop","TMDLView_Desktop","DevMode"]
+
+ref table dim_country
+ref table dim_date
+ref table dim_document
+ref table dim_hazard
+ref table dim_item
+ref table dim_risk_theme
+ref table dim_series
+ref table dim_undertaking_type
+ref table fact_balance_sheet
+ref table fact_climate_loss
+ref table fact_climate_loss_hazard
+ref table fact_macro
+ref table fact_market_series
+ref table fact_rfr_curve
+ref table fact_risk_theme
+ref table fact_solvency
+ref table fact_underwriting
+ref table kpi_country_quarter
+ref table kpi_country_year
+ref table kpi_decade
+ref table kpi_hazard_mix
+ref table kpi_rates_month
+ref table _Measures
+
+ref cultureInfo en-IN
+

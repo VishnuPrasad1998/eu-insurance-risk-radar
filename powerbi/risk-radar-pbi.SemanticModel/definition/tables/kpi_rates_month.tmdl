@@ -1,0 +1,104 @@
+table kpi_rates_month
+	lineageTag: 0d3a4c2b-bf78-4f47-be83-431ed4e8628b
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: 5a254af3-2e60-4d5a-b5c4-f4a07e0dcf6e
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column eur_rfr_10y_pct
+		dataType: double
+		lineageTag: 5e6f99a9-dc15-4c18-8fdb-0422d339e940
+		summarizeBy: none
+		sourceColumn: eur_rfr_10y_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eur_rfr_slope_20y_2y_bp
+		dataType: double
+		lineageTag: bbc4635a-25c3-4e4e-98d8-320ff2a27cf7
+		summarizeBy: none
+		sourceColumn: eur_rfr_slope_20y_2y_bp
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column va_bp
+		dataType: double
+		lineageTag: 17bad355-7701-4d4d-b208-53dad14cdd56
+		summarizeBy: none
+		sourceColumn: va_bp
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column with_va_minus_basic_10y_bp
+		dataType: double
+		lineageTag: 3f926cce-3121-4f2e-9cb3-8f1939412530
+		summarizeBy: none
+		sourceColumn: with_va_minus_basic_10y_bp
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ecb_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 67b02bb5-523e-4f42-8023-19f65ee45115
+		summarizeBy: sum
+		sourceColumn: ecb_date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column ecb_aaa_10y_cont_pct
+		dataType: double
+		lineageTag: 2042f2f8-e9c3-44ca-b96d-33b9ca61b4c7
+		summarizeBy: none
+		sourceColumn: ecb_aaa_10y_cont_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ecb_aaa_10y_annual_pct
+		dataType: double
+		lineageTag: 459c3083-33e6-4091-9612-a05e5ab1a378
+		summarizeBy: none
+		sourceColumn: ecb_aaa_10y_annual_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column rfr_minus_ecb_aaa_10y_bp
+		dataType: double
+		lineageTag: 49f13257-3d74-427e-be5b-2e46e174df03
+		summarizeBy: none
+		sourceColumn: rfr_minus_ecb_aaa_10y_bp
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition kpi_rates_month = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("kpi_rates_month")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
