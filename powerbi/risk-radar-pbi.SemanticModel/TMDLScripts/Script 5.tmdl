@@ -1,0 +1,31 @@
+createOrReplace
+
+	ref table _Measures
+
+		/// Month shown by the Rates cards
+		measure 'Rates As of Month' =
+				VAR d = [Rates Date Key]
+				RETURN
+				    CALCULATE ( MAX ( dim_date[month_label] ), REMOVEFILTERS ( dim_date ), dim_date[date_key] = d )
+			displayFolder: Rates
+
+		/// EIOPA spot rate for one curve (country and curve type) at the last month-end in context; plot against maturity_years
+		measure 'RFR Spot Rate' =
+				VAR d = CALCULATE ( MAX ( fact_rfr_curve[date_key] ) )
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ) && HASONEVALUE ( fact_rfr_curve[curve_type] ),
+				        CALCULATE ( AVERAGE ( fact_rfr_curve[spot_rate] ), fact_rfr_curve[date_key] = d )
+				    )
+			formatString: 0.000%
+			displayFolder: Rates
+
+		/// ECB euro area AAA 10y spot yield, continuous compounding; average over the days in context
+		measure 'ECB AAA 10y % (continuous)' = CALCULATE ( AVERAGE ( fact_market_series[value] ), dim_series[source_key] = "YC" ) / 100
+			formatString: 0.000%
+			displayFolder: Rates
+
+		/// ECB euro area HICP, annual rate of change; average over the months in context
+		measure 'HICP Inflation %' = CALCULATE ( AVERAGE ( fact_market_series[value] ), dim_series[source_key] = "ICP" ) / 100
+			formatString: 0.0%
+			displayFolder: Rates

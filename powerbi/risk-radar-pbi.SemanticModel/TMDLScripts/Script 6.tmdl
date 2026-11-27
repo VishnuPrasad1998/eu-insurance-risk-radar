@@ -1,0 +1,8 @@
+createOrReplace
+
+	ref table _Measures
+
+		/// ECB euro area HICP, annual rate of change (series HICP.M.U2.N.000000.4D0.ANR); average over the months in context
+		measure 'HICP Inflation %' = CALCULATE ( AVERAGE ( fact_market_series[value] ), dim_series[source_key] = "HICP" ) / 100
+			formatString: 0.0%
+			displayFolder: Rates

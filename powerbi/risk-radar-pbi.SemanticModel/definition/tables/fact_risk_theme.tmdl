@@ -48,6 +48,9 @@ table fact_risk_theme
 		lineageTag: 2340373f-f13c-4997-b103-b9e9717c296d
 		summarizeBy: none
 		sourceColumn: severity
+		sortByColumn: severity_rank
+
+		changedProperty = SortByColumn
 
 		annotation SummarizationSetBy = Automatic
 

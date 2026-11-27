@@ -474,6 +474,82 @@ table _Measures
 		displayFolder: Helpers
 		lineageTag: 6ce9c976-70a3-4af1-9d9e-da72922fa218
 
+	/// Quarter shown by the Q3 cards: last quarter end in context with a published SCR ratio
+	measure 'As of Quarter' =
+			VAR d = [Published Date Key]
+			RETURN
+			    CALCULATE ( MAX ( dim_date[quarter_label] ), REMOVEFILTERS ( dim_date ), dim_date[date_key] = d )
+		displayFolder: Q3 Solvency
+		lineageTag: ef12c92d-e6bb-403f-ad41-46c8e98d08ec
+
+	/// Published 10th percentile of insurers' SCR ratios (All undertaking types); one country only
+	measure 'SCR Ratio P10' =
+			VAR d = [Published Date Key]
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_country[country_key] ),
+			        CALCULATE ( MAX ( fact_solvency[scr_ratio_p10] ), fact_solvency[date_key] = d, fact_solvency[undertaking_type_key] = "all" )
+			    )
+		formatString: 0.00
+		displayFolder: Q3 Solvency
+		lineageTag: 6b6e1855-8f31-4363-93fb-46354db2ea16
+
+	/// Published median of insurers' SCR ratios (All undertaking types); one country only
+	measure 'SCR Ratio Median' =
+			VAR d = [Published Date Key]
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_country[country_key] ),
+			        CALCULATE ( MAX ( fact_solvency[scr_ratio_p50] ), fact_solvency[date_key] = d, fact_solvency[undertaking_type_key] = "all" )
+			    )
+		formatString: 0.00
+		displayFolder: Q3 Solvency
+		lineageTag: dd8abc1c-9c07-4d48-ba72-5b31eba31816
+
+	/// Published 90th percentile of insurers' SCR ratios (All undertaking types); one country only
+	measure 'SCR Ratio P90' =
+			VAR d = [Published Date Key]
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_country[country_key] ),
+			        CALCULATE ( MAX ( fact_solvency[scr_ratio_p90] ), fact_solvency[date_key] = d, fact_solvency[undertaking_type_key] = "all" )
+			    )
+		formatString: 0.00
+		displayFolder: Q3 Solvency
+		lineageTag: bfd29aa4-0ba2-42a4-990f-506e9c2ab576
+
+	/// Month shown by the Rates cards
+	measure 'Rates As of Month' =
+			VAR d = [Rates Date Key]
+			RETURN
+			    CALCULATE ( MAX ( dim_date[month_label] ), REMOVEFILTERS ( dim_date ), dim_date[date_key] = d )
+		displayFolder: Rates
+		lineageTag: 90849d21-a111-4caf-99e5-27ce8a7f6867
+
+	/// EIOPA spot rate for one curve (country and curve type) at the last month-end in context; plot against maturity_years
+	measure 'RFR Spot Rate' =
+			VAR d = CALCULATE ( MAX ( fact_rfr_curve[date_key] ) )
+			RETURN
+			    IF (
+			        HASONEVALUE ( dim_country[country_key] ) && HASONEVALUE ( fact_rfr_curve[curve_type] ),
+			        CALCULATE ( AVERAGE ( fact_rfr_curve[spot_rate] ), fact_rfr_curve[date_key] = d )
+			    )
+		formatString: 0.000%
+		displayFolder: Rates
+		lineageTag: 53bf0ed5-6982-45ab-9b80-a9843a10c4fc
+
+	/// ECB euro area AAA 10y spot yield, continuous compounding; average over the days in context
+	measure 'ECB AAA 10y % (continuous)' = CALCULATE ( AVERAGE ( fact_market_series[value] ), dim_series[source_key] = "YC" ) / 100
+		formatString: 0.000%
+		displayFolder: Rates
+		lineageTag: da717300-6b17-4ad3-b966-fe88da50d00c
+
+	/// ECB euro area HICP, annual rate of change (series HICP.M.U2.N.000000.4D0.ANR); average over the months in context
+	measure 'HICP Inflation %' = CALCULATE ( AVERAGE ( fact_market_series[value] ), dim_series[source_key] = "HICP" ) / 100
+		formatString: 0.0%
+		displayFolder: Rates
+		lineageTag: 1f26fa08-1321-4abc-95ef-20cb7c55e090
+
 	column Column1
 		dataType: string
 		isHidden

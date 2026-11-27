@@ -11,9 +11,12 @@ table dim_country
 
 	column country_name
 		dataType: string
+		isHidden
 		lineageTag: f6d84743-074e-4f0e-8df1-3b1315ad98a7
 		summarizeBy: none
 		sourceColumn: country_name
+
+		changedProperty = IsHidden
 
 		annotation SummarizationSetBy = Automatic
 
@@ -73,6 +76,19 @@ table dim_country
 		lineageTag: 4c3e4925-a1fb-42ca-b29a-8f29e7fd63d7
 		summarizeBy: none
 		sourceColumn: is_eu27
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country =
+			
+			SWITCH (
+			    dim_country[country_key],
+			    "EEA", "Europe-wide / unspecified",
+			    "EA", "Euro area",
+			    dim_country[country_name]
+			)
+		lineageTag: 0eda67ed-b20f-4098-986a-2f11f5e59e8d
+		summarizeBy: none
 
 		annotation SummarizationSetBy = Automatic
 

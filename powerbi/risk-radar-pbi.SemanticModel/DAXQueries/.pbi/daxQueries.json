@@ -3,7 +3,8 @@
   "tabOrder": [
     "Sanity check against Doc 1",
     "Per country and year (kpi_country_year)",
-    "Per country and quarter"
+    "Per country and quarter",
+    "Query 1"
   ],
-  "defaultTab": "Per country and quarter"
+  "defaultTab": "Query 1"
 }
