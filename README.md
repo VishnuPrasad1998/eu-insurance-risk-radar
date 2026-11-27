@@ -153,17 +153,3 @@ Run the tests locally with:
 pip install -r requirements-dev.txt
 pytest
 ```
-
-## Things to know
-
-- **CATDAT stores a blank insured loss as 0.** A 100 % protection gap can therefore mean "no insured loss reported" rather than "nothing was insured".
-- **Luxembourg, Malta and Liechtenstein are hub markets.** Insurers there sell across the EU, so penetration and density overstate how insured those economies are.
-- **EIOPA's published ratios and percentiles can't be added up across countries.** The report shows them only when one country is selected.
-- **The risk-free rates cover the two latest month-ends only,** as published at load time.
-- **The GenAI themes depend on the models and the prompt version.** Both are stored with every row.
-
-## What's next
-
-- Schedule ADF and chain it to the Databricks job.
-- Put the ADF pipeline under Git.
-- Do a final secret audit before making the repo public.
