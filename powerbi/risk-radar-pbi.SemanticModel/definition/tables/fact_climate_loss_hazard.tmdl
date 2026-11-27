@@ -1,0 +1,64 @@
+table fact_climate_loss_hazard
+	lineageTag: c549b9db-0b66-4637-aed0-d9eaff97acfb
+
+	column country_key
+		dataType: string
+		isHidden
+		lineageTag: b8343f35-cdbe-4914-8845-94d1e8600437
+		summarizeBy: none
+		sourceColumn: country_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column hazard_key
+		dataType: string
+		isHidden
+		lineageTag: 62c70e22-8409-4769-a50a-a4dd82d68585
+		summarizeBy: none
+		sourceColumn: hazard_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column total_loss_meur
+		dataType: double
+		lineageTag: 309d02e3-bda5-4fdf-8172-aa6313004471
+		summarizeBy: sum
+		sourceColumn: total_loss_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column insured_loss_meur
+		dataType: double
+		lineageTag: 7f8e4706-04bf-4910-8193-4a3f1135410b
+		summarizeBy: sum
+		sourceColumn: insured_loss_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column fatalities
+		dataType: int64
+		formatString: 0
+		lineageTag: 01e8ff94-e426-43cc-9599-00a91dd6e0c1
+		summarizeBy: sum
+		sourceColumn: fatalities
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_climate_loss_hazard = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("fact_climate_loss_hazard")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

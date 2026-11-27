@@ -1,0 +1,61 @@
+table dim_series
+	lineageTag: bb09bec5-9e81-4f69-b0ba-523344d6a70d
+
+	column series_key
+		dataType: string
+		lineageTag: a727a3d3-4df7-4765-8626-d6e94396e37a
+		summarizeBy: none
+		sourceColumn: series_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column title
+		dataType: string
+		lineageTag: 826b74df-8589-47ed-b21b-72482744c02a
+		summarizeBy: none
+		sourceColumn: title
+
+		annotation SummarizationSetBy = Automatic
+
+	column unit
+		dataType: string
+		lineageTag: 81475964-40d6-465e-8149-4db80a456bf1
+		summarizeBy: none
+		sourceColumn: unit
+
+		annotation SummarizationSetBy = Automatic
+
+	column frequency
+		dataType: string
+		lineageTag: 860e8656-cf54-449e-957b-e1914ad49d7c
+		summarizeBy: none
+		sourceColumn: frequency
+
+		annotation SummarizationSetBy = Automatic
+
+	column compounding
+		dataType: string
+		lineageTag: 36cb161a-4f89-4940-9a55-54ca71d5d5f9
+		summarizeBy: none
+		sourceColumn: compounding
+
+		annotation SummarizationSetBy = Automatic
+
+	column source_key
+		dataType: string
+		lineageTag: 334eebb5-03bd-46e3-9140-ee940329a416
+		summarizeBy: none
+		sourceColumn: source_key
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_series = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("dim_series")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

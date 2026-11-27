@@ -1,0 +1,43 @@
+createOrReplace
+
+	ref table _Measures
+
+		/// Quarter shown by the Q3 cards: last quarter end in context with a published SCR ratio
+		measure 'As of Quarter' =
+				VAR d = [Published Date Key]
+				RETURN
+				    CALCULATE ( MAX ( dim_date[quarter_label] ), REMOVEFILTERS ( dim_date ), dim_date[date_key] = d )
+			displayFolder: Q3 Solvency
+
+		/// Published 10th percentile of insurers' SCR ratios (All undertaking types); one country only
+		measure 'SCR Ratio P10' =
+				VAR d = [Published Date Key]
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ),
+				        CALCULATE ( MAX ( fact_solvency[scr_ratio_p10] ), fact_solvency[date_key] = d, fact_solvency[undertaking_type_key] = "all" )
+				    )
+			formatString: 0.00
+			displayFolder: Q3 Solvency
+
+		/// Published median of insurers' SCR ratios (All undertaking types); one country only
+		measure 'SCR Ratio Median' =
+				VAR d = [Published Date Key]
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ),
+				        CALCULATE ( MAX ( fact_solvency[scr_ratio_p50] ), fact_solvency[date_key] = d, fact_solvency[undertaking_type_key] = "all" )
+				    )
+			formatString: 0.00
+			displayFolder: Q3 Solvency
+
+		/// Published 90th percentile of insurers' SCR ratios (All undertaking types); one country only
+		measure 'SCR Ratio P90' =
+				VAR d = [Published Date Key]
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ),
+				        CALCULATE ( MAX ( fact_solvency[scr_ratio_p90] ), fact_solvency[date_key] = d, fact_solvency[undertaking_type_key] = "all" )
+				    )
+			formatString: 0.00
+			displayFolder: Q3 Solvency

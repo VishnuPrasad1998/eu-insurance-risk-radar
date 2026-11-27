@@ -1,0 +1,25 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/page/2.1.0/schema.json",
+  "name": "928a57bdc9c55172b574",
+  "displayName": "Rates",
+  "displayOption": "FitToPage",
+  "height": 1080,
+  "width": 1920,
+  "visualInteractions": [
+    {
+      "source": "6bb469c7cd032303a985",
+      "target": "585d73383e05c22d94f3",
+      "type": "NoFilter"
+    },
+    {
+      "source": "193813765c8208d71c45",
+      "target": "f439fa26bf066c648ec2",
+      "type": "NoFilter"
+    },
+    {
+      "source": "193813765c8208d71c45",
+      "target": "1b181ae9b254232375d2",
+      "type": "NoFilter"
+    }
+  ]
+}

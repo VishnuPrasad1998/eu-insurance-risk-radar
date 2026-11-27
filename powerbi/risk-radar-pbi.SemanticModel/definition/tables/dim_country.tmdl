@@ -1,0 +1,104 @@
+table dim_country
+	lineageTag: de566ddf-e964-43e1-9fa3-fb0be82c8bc8
+
+	column country_key
+		dataType: string
+		lineageTag: b148de60-2bb1-4002-b3c8-da5c967da3c1
+		summarizeBy: none
+		sourceColumn: country_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_name
+		dataType: string
+		isHidden
+		lineageTag: f6d84743-074e-4f0e-8df1-3b1315ad98a7
+		summarizeBy: none
+		sourceColumn: country_name
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column geo_type
+		dataType: string
+		lineageTag: 71606a34-ff6a-4108-84dd-31a75cbb4919
+		summarizeBy: none
+		sourceColumn: geo_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column eiopa_name
+		dataType: string
+		lineageTag: fec111c4-62f0-462d-94e6-c05935ebf575
+		summarizeBy: none
+		sourceColumn: eiopa_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column rfr_column
+		dataType: string
+		lineageTag: 7e0fa9a1-26d0-4b81-9568-505da6d916fc
+		summarizeBy: none
+		sourceColumn: rfr_column
+
+		annotation SummarizationSetBy = Automatic
+
+	column eurostat_geo
+		dataType: string
+		lineageTag: f7ab9270-f1a3-4f23-a3e5-9fcf772458d4
+		summarizeBy: none
+		sourceColumn: eurostat_geo
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_eea38
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 41913e1c-0c43-4401-909d-30f069cd4939
+		summarizeBy: none
+		sourceColumn: is_eea38
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_eea32
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 9d0941b7-4585-45f7-8493-a85c71c76a24
+		summarizeBy: none
+		sourceColumn: is_eea32
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_eu27
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: 4c3e4925-a1fb-42ca-b29a-8f29e7fd63d7
+		summarizeBy: none
+		sourceColumn: is_eu27
+
+		annotation SummarizationSetBy = Automatic
+
+	column Country =
+			
+			SWITCH (
+			    dim_country[country_key],
+			    "EEA", "Europe-wide / unspecified",
+			    "EA", "Euro area",
+			    dim_country[country_name]
+			)
+		lineageTag: 0eda67ed-b20f-4098-986a-2f11f5e59e8d
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_country = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("dim_country")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

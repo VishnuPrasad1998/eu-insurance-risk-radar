@@ -1,0 +1,60 @@
+table kpi_decade
+	lineageTag: b779c77a-89f6-48a3-a10c-525daa017ce0
+
+	column period
+		dataType: string
+		lineageTag: 3c703260-319c-475e-b272-87d45e82afee
+		summarizeBy: none
+		sourceColumn: period
+
+		annotation SummarizationSetBy = Automatic
+
+	column insured_share_pct
+		dataType: double
+		lineageTag: 9625c2f4-7718-41e9-9d85-3a1a8dd89950
+		summarizeBy: none
+		sourceColumn: insured_share_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column total_loss_meur
+		dataType: double
+		lineageTag: 94e1772c-0e53-4bac-8790-08cd90cf7cd5
+		summarizeBy: none
+		sourceColumn: total_loss_meur
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column insured_loss_meur
+		dataType: double
+		lineageTag: 1794e767-f182-4a20-be00-2b6dfa28cc71
+		summarizeBy: none
+		sourceColumn: insured_loss_meur
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column years
+		dataType: int64
+		formatString: 0
+		lineageTag: e16f53c5-15cd-4723-a561-7a31a0021e4b
+		summarizeBy: none
+		sourceColumn: years
+
+		annotation SummarizationSetBy = User
+
+	partition kpi_decade = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("kpi_decade")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

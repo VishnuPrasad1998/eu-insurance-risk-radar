@@ -1,0 +1,210 @@
+table kpi_country_quarter
+	lineageTag: 0d0566f8-70d5-4d46-8fd5-dbda25c4f126
+
+	column country_key
+		dataType: string
+		lineageTag: 61b778e8-4c88-427d-8d52-05f296710d75
+		summarizeBy: none
+		sourceColumn: country_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: f77bb8fb-8249-4220-8be8-9cc0d6e85568
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column scr_ratio_recomputed
+		dataType: double
+		lineageTag: fa2d7733-dc59-4474-8063-5d8fe170954d
+		summarizeBy: none
+		sourceColumn: scr_ratio_recomputed
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_published
+		dataType: double
+		lineageTag: 4e91f80e-720d-43ff-af86-adce84cb6530
+		summarizeBy: none
+		sourceColumn: scr_ratio_published
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_qoq
+		dataType: double
+		lineageTag: 454a5342-6da6-4492-b15e-9824538861e1
+		summarizeBy: none
+		sourceColumn: scr_ratio_qoq
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_p10
+		dataType: double
+		lineageTag: f18cd13b-1f05-4709-92f9-b9841809a204
+		summarizeBy: none
+		sourceColumn: scr_ratio_p10
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_p50
+		dataType: double
+		lineageTag: 21af6abf-4f65-46af-aaf3-c773d49e7770
+		summarizeBy: none
+		sourceColumn: scr_ratio_p50
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_p90
+		dataType: double
+		lineageTag: f7498ca7-6f25-4c95-97a4-00519b6e9574
+		summarizeBy: none
+		sourceColumn: scr_ratio_p90
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column scr_ratio_p90_p10_spread
+		dataType: double
+		lineageTag: b39574d2-2911-4fcb-9119-27af3cad899f
+		summarizeBy: none
+		sourceColumn: scr_ratio_p90_p10_spread
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column tier1_share_pct
+		dataType: double
+		lineageTag: 08582141-eead-4413-8b87-2946a15779a2
+		summarizeBy: none
+		sourceColumn: tier1_share_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mcr_ratio_published
+		dataType: double
+		lineageTag: afa5daba-3165-4337-97f0-1fed3b3abd50
+		summarizeBy: none
+		sourceColumn: mcr_ratio_published
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column mcr_ratio_recomputed
+		dataType: double
+		lineageTag: e7243f5e-4405-44fd-922d-28a81c4f166d
+		summarizeBy: none
+		sourceColumn: mcr_ratio_recomputed
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_loss_ratio_ytd
+		dataType: double
+		lineageTag: 573c7638-a934-475c-8289-35e21a4fc58a
+		summarizeBy: none
+		sourceColumn: net_loss_ratio_ytd
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_expense_ratio_ytd
+		dataType: double
+		lineageTag: bf3b58ce-337c-47a9-81ea-0f86b4d1372a
+		summarizeBy: none
+		sourceColumn: net_expense_ratio_ytd
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column net_combined_ratio_ytd
+		dataType: double
+		lineageTag: ba0600f1-9405-4ad4-8a3c-8f07c6d71bb7
+		summarizeBy: none
+		sourceColumn: net_combined_ratio_ytd
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column combined_ratio_published
+		dataType: double
+		lineageTag: b9d9a65c-38e5-4394-bc9b-3df275e86b5e
+		summarizeBy: none
+		sourceColumn: combined_ratio_published
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column expense_ratio_published
+		dataType: double
+		lineageTag: d0d4b91f-4e96-487a-934e-01e4b6402b9e
+		summarizeBy: none
+		sourceColumn: expense_ratio_published
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ecb_aaa_10y_cont_pct
+		dataType: double
+		lineageTag: cfee0093-8277-4c2d-b451-cbfa68648b89
+		summarizeBy: none
+		sourceColumn: ecb_aaa_10y_cont_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column ecb_aaa_10y_annual_pct
+		dataType: double
+		lineageTag: 9416b399-7404-4cc8-aec3-d674e24d3bb5
+		summarizeBy: none
+		sourceColumn: ecb_aaa_10y_annual_pct
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column eur_10y_rfr
+		dataType: double
+		lineageTag: 39ab50af-7115-43d8-a19f-ad7014352a63
+		summarizeBy: none
+		sourceColumn: eur_10y_rfr
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition kpi_country_quarter = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("kpi_country_quarter")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

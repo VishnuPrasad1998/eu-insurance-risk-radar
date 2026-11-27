@@ -1,0 +1,73 @@
+table fact_rfr_curve
+	lineageTag: 21f42526-d570-4b74-adea-7c69224f9bcf
+
+	column country_key
+		dataType: string
+		isHidden
+		lineageTag: b831d707-64ea-47e7-8ad9-0f5648ccb62f
+		summarizeBy: none
+		sourceColumn: country_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 53b15dee-fe1a-4a28-b139-0e7c2cf2b436
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column curve_type
+		dataType: string
+		lineageTag: e1b05091-90ee-4233-abb6-a8e399a8acef
+		summarizeBy: none
+		sourceColumn: curve_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column maturity_years
+		dataType: int64
+		formatString: 0
+		lineageTag: 35c444cc-d02a-4d06-a759-8c803bf9237c
+		summarizeBy: none
+		sourceColumn: maturity_years
+
+		annotation SummarizationSetBy = User
+
+	column spot_rate
+		dataType: double
+		lineageTag: f0359b6d-6fba-4c16-b0be-4947d3b972b6
+		summarizeBy: none
+		sourceColumn: spot_rate
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column va_bp
+		dataType: double
+		lineageTag: e6063b4e-3724-4a79-84ea-93207e629327
+		summarizeBy: none
+		sourceColumn: va_bp
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	partition fact_rfr_curve = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("fact_rfr_curve")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

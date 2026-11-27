@@ -1,0 +1,10 @@
+{
+  "version": "1.0.0",
+  "tabOrder": [
+    "Sanity check against Doc 1",
+    "Per country and year (kpi_country_year)",
+    "Per country and quarter",
+    "Query 1"
+  ],
+  "defaultTab": "Query 1"
+}

@@ -1,0 +1,9 @@
+EVALUATE
+ADDCOLUMNS (
+    VALUES ( dim_series[source_key] ),
+    "series", CALCULATE ( MAX ( dim_series[series_key] ) ),
+    "rows", CALCULATE ( COUNTROWS ( fact_market_series ) ),
+    "first_date", CALCULATE ( MIN ( fact_market_series[date_key] ) ),
+    "last_date", CALCULATE ( MAX ( fact_market_series[date_key] ) ),
+    "hicp_all_time", CALCULATE ( [HICP Inflation %], REMOVEFILTERS ( dim_date ) )
+)

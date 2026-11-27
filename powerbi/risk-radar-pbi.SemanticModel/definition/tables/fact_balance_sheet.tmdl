@@ -1,0 +1,77 @@
+table fact_balance_sheet
+	lineageTag: 7bac149a-85f6-4067-8322-dbfd845e144f
+
+	column country_key
+		dataType: string
+		isHidden
+		lineageTag: 96f7563f-4cbe-49d6-87c9-27c8386d3057
+		summarizeBy: none
+		sourceColumn: country_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e11d598c-30bb-4e0a-83c0-dc1cf4b9e3b5
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column undertaking_type_key
+		dataType: string
+		isHidden
+		lineageTag: 8fc66316-d83b-4b94-81c2-3dae1375ef0d
+		summarizeBy: none
+		sourceColumn: undertaking_type_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_key
+		dataType: string
+		isHidden
+		lineageTag: 0637bb2a-2bae-4a1d-8765-9843a124696a
+		summarizeBy: none
+		sourceColumn: item_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column value_meur
+		dataType: double
+		lineageTag: a634575e-4857-411d-b1f9-fec41ef79579
+		summarizeBy: sum
+		sourceColumn: value_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_submissions
+		dataType: int64
+		formatString: 0
+		lineageTag: bdf519f4-b8c6-49e9-84e1-b4b3121a268d
+		summarizeBy: none
+		sourceColumn: n_submissions
+
+		annotation SummarizationSetBy = User
+
+	partition fact_balance_sheet = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("fact_balance_sheet")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

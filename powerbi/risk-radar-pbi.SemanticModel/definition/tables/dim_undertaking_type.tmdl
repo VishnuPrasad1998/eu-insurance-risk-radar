@@ -1,0 +1,38 @@
+table dim_undertaking_type
+	lineageTag: a68b451c-13dc-47ee-9db0-fb00a4ac90ea
+
+	column undertaking_type_key
+		dataType: string
+		lineageTag: 7cf7a1cb-d722-4598-ba7b-12975920c0aa
+		summarizeBy: none
+		sourceColumn: undertaking_type_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column undertaking_type
+		dataType: string
+		lineageTag: 75ad0613-cfcc-4bfb-8742-931125813a38
+		summarizeBy: none
+		sourceColumn: undertaking_type
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_total_row
+		dataType: boolean
+		formatString: """TRUE"";""TRUE"";""FALSE"""
+		lineageTag: a1d5ece6-9238-42d5-9bbc-394859b59a36
+		summarizeBy: none
+		sourceColumn: is_total_row
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_undertaking_type = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("dim_undertaking_type")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,121 @@
+createOrReplace
+
+	relationship r_fact_solvency__dim_country
+		fromColumn: fact_solvency.country_key
+		toColumn: dim_country.country_key
+
+	relationship r_fact_balance_sheet__dim_country
+		fromColumn: fact_balance_sheet.country_key
+		toColumn: dim_country.country_key
+
+	relationship r_fact_underwriting__dim_country
+		fromColumn: fact_underwriting.country_key
+		toColumn: dim_country.country_key
+
+	relationship r_fact_climate_loss__dim_country
+		fromColumn: fact_climate_loss.country_key
+		toColumn: dim_country.country_key
+
+	relationship r_fact_climate_loss_hazard__dim_country
+		fromColumn: fact_climate_loss_hazard.country_key
+		toColumn: dim_country.country_key
+
+	relationship r_fact_macro__dim_country
+		fromColumn: fact_macro.country_key
+		toColumn: dim_country.country_key
+
+	relationship r_fact_rfr_curve__dim_country
+		fromColumn: fact_rfr_curve.country_key
+		toColumn: dim_country.country_key
+
+	relationship r_fact_risk_theme__dim_country
+		fromColumn: fact_risk_theme.country_key
+		toColumn: dim_country.country_key
+
+	relationship r_kpi_country_year__dim_country
+		fromColumn: kpi_country_year.country_key
+		toColumn: dim_country.country_key
+
+	relationship r_kpi_country_quarter__dim_country
+		fromColumn: kpi_country_quarter.country_key
+		toColumn: dim_country.country_key
+
+	relationship r_kpi_hazard_mix__dim_country
+		fromColumn: kpi_hazard_mix.country_key
+		toColumn: dim_country.country_key
+
+	relationship r_fact_solvency__dim_date
+		fromColumn: fact_solvency.date_key
+		toColumn: dim_date.date_key
+
+	relationship r_fact_balance_sheet__dim_date
+		fromColumn: fact_balance_sheet.date_key
+		toColumn: dim_date.date_key
+
+	relationship r_fact_underwriting__dim_date
+		fromColumn: fact_underwriting.date_key
+		toColumn: dim_date.date_key
+
+	relationship r_fact_climate_loss__dim_date
+		fromColumn: fact_climate_loss.date_key
+		toColumn: dim_date.date_key
+
+	relationship r_fact_macro__dim_date
+		fromColumn: fact_macro.date_key
+		toColumn: dim_date.date_key
+
+	relationship r_fact_rfr_curve__dim_date
+		fromColumn: fact_rfr_curve.date_key
+		toColumn: dim_date.date_key
+
+	relationship r_fact_market_series__dim_date
+		fromColumn: fact_market_series.date_key
+		toColumn: dim_date.date_key
+
+	relationship r_kpi_country_year__dim_date
+		fromColumn: kpi_country_year.date_key
+		toColumn: dim_date.date_key
+
+	relationship r_kpi_country_quarter__dim_date
+		fromColumn: kpi_country_quarter.date_key
+		toColumn: dim_date.date_key
+
+	relationship r_kpi_rates_month__dim_date
+		fromColumn: kpi_rates_month.date_key
+		toColumn: dim_date.date_key
+
+	relationship r_fact_solvency__dim_undertaking_type
+		fromColumn: fact_solvency.undertaking_type_key
+		toColumn: dim_undertaking_type.undertaking_type_key
+
+	relationship r_fact_balance_sheet__dim_undertaking_type
+		fromColumn: fact_balance_sheet.undertaking_type_key
+		toColumn: dim_undertaking_type.undertaking_type_key
+
+	relationship r_fact_balance_sheet__dim_item
+		fromColumn: fact_balance_sheet.item_key
+		toColumn: dim_item.item_key
+
+	relationship r_fact_underwriting__dim_item
+		fromColumn: fact_underwriting.item_key
+		toColumn: dim_item.item_key
+
+	relationship r_fact_climate_loss_hazard__dim_hazard
+		fromColumn: fact_climate_loss_hazard.hazard_key
+		toColumn: dim_hazard.hazard_key
+
+	relationship r_kpi_hazard_mix__dim_hazard
+		fromColumn: kpi_hazard_mix.hazard_key
+		toColumn: dim_hazard.hazard_key
+
+	relationship r_fact_market_series__dim_series
+		fromColumn: fact_market_series.series_key
+		toColumn: dim_series.series_key
+
+	relationship r_fact_risk_theme__dim_document
+		fromColumn: fact_risk_theme.doc_id
+		toColumn: dim_document.doc_id
+
+	relationship r_fact_risk_theme__dim_risk_theme
+		fromColumn: fact_risk_theme.theme_key
+		toColumn: dim_risk_theme.theme_key

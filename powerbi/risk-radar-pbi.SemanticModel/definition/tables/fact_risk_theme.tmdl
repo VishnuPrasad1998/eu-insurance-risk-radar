@@ -1,0 +1,128 @@
+table fact_risk_theme
+	lineageTag: cee215eb-0a57-42cf-a9a9-112189933cd3
+
+	column doc_id
+		dataType: string
+		isHidden
+		lineageTag: 812e3672-a62e-4f43-a8a6-572355e0deea
+		summarizeBy: none
+		sourceColumn: doc_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column page_no
+		dataType: int64
+		formatString: 0
+		lineageTag: c56de768-819a-42db-a8c4-806fc53ec4cd
+		summarizeBy: none
+		sourceColumn: page_no
+
+		annotation SummarizationSetBy = User
+
+	column theme_key
+		dataType: string
+		isHidden
+		lineageTag: 756436de-7297-4a06-8f53-37ca26e167a9
+		summarizeBy: none
+		sourceColumn: theme_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column country_key
+		dataType: string
+		isHidden
+		lineageTag: 0ce2c8a2-687a-4e41-bf69-b74963c9ee51
+		summarizeBy: none
+		sourceColumn: country_key
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity
+		dataType: string
+		lineageTag: 2340373f-f13c-4997-b103-b9e9717c296d
+		summarizeBy: none
+		sourceColumn: severity
+		sortByColumn: severity_rank
+
+		changedProperty = SortByColumn
+
+		annotation SummarizationSetBy = Automatic
+
+	column severity_rank
+		dataType: int64
+		formatString: 0
+		lineageTag: 069d37d3-e52d-4605-8295-9c0da1a80b85
+		summarizeBy: none
+		sourceColumn: severity_rank
+
+		annotation SummarizationSetBy = User
+
+	column evidence
+		dataType: string
+		lineageTag: 10ada02f-0160-4697-b00e-e56945818777
+		summarizeBy: none
+		sourceColumn: evidence
+
+		annotation SummarizationSetBy = Automatic
+
+	column chunk_id
+		dataType: string
+		isHidden
+		lineageTag: c732980d-61aa-477c-8d24-d8457a7e53ab
+		summarizeBy: none
+		sourceColumn: chunk_id
+
+		changedProperty = IsHidden
+
+		annotation SummarizationSetBy = Automatic
+
+	column n_chunks
+		dataType: int64
+		formatString: 0
+		lineageTag: 74562c82-0139-400b-bad6-1a53d2f5f045
+		summarizeBy: none
+		sourceColumn: n_chunks
+
+		annotation SummarizationSetBy = User
+
+	column votes
+		dataType: int64
+		formatString: 0
+		lineageTag: 39e2dc62-00a3-4203-a17a-ad6f51d53abc
+		summarizeBy: none
+		sourceColumn: votes
+
+		annotation SummarizationSetBy = User
+
+	column models
+		dataType: string
+		lineageTag: 9bb46fad-bc9d-4ab6-b3f7-92e78648e6a6
+		summarizeBy: none
+		sourceColumn: models
+
+		annotation SummarizationSetBy = Automatic
+
+	column prompt_version
+		dataType: string
+		lineageTag: 3249c82d-952c-441f-8526-7235531850f3
+		summarizeBy: none
+		sourceColumn: prompt_version
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_risk_theme = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("fact_risk_theme")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

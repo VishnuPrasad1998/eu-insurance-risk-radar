@@ -1,0 +1,25 @@
+EVALUATE
+UNION (
+    ROW ( "check", "K1 DE 2021 total loss (m EUR)", "doc1", 40126, "power_bi", ROUND ( CALCULATE ( [Total Loss (m EUR)], dim_country[country_key] = "DE", dim_date[year] = 2021 ), 4 ) ),
+    ROW ( "check", "K2 DE 2021 insured loss (m EUR)", "doc1", 9330, "power_bi", ROUND ( CALCULATE ( [Insured Loss (m EUR)], dim_country[country_key] = "DE", dim_date[year] = 2021 ), 4 ) ),
+    ROW ( "check", "K3 DE 2015-2024 protection gap %", "doc1", 77, "power_bi", ROUND ( CALCULATE ( [Protection Gap %] * 100, dim_country[country_key] = "DE", dim_date[year] >= 2015, dim_date[year] <= 2024 ), 4 ) ),
+    ROW ( "check", "K3 IT 2015-2024 protection gap %", "doc1", 98, "power_bi", ROUND ( CALCULATE ( [Protection Gap %] * 100, dim_country[country_key] = "IT", dim_date[year] >= 2015, dim_date[year] <= 2024 ), 4 ) ),
+    ROW ( "check", "K4 DE 2024 rolling 10y gap %", "doc1", 77, "power_bi", ROUND ( CALCULATE ( [Protection Gap 10y %] * 100, dim_country[country_key] = "DE", dim_date[year] = 2024 ), 4 ) ),
+    ROW ( "check", "K5 all 2010-2019 insured share %", "doc1", 21.0, "power_bi", ROUND ( CALCULATE ( [Insured Share %] * 100, dim_date[year] >= 2010, dim_date[year] <= 2019 ), 4 ) ),
+    ROW ( "check", "K5 all 2015-2024 insured share %", "doc1", 17.3, "power_bi", ROUND ( CALCULATE ( [Insured Share %] * 100, dim_date[year] >= 2015, dim_date[year] <= 2024 ), 4 ) ),
+    ROW ( "check", "K6 DE 2024 uninsured per capita (EUR)", "doc1", 34.0, "power_bi", ROUND ( CALCULATE ( [Uninsured Loss per Capita (EUR)], dim_country[country_key] = "DE", dim_date[year] = 2024 ), 4 ) ),
+    ROW ( "check", "K7 DE 2024 uninsured % GDP", "doc1", 0.065, "power_bi", ROUND ( CALCULATE ( [Uninsured Loss % GDP] * 100, dim_country[country_key] = "DE", dim_date[year] = 2024 ), 4 ) ),
+    ROW ( "check", "K8 DE meteorological share %", "doc1", 42.6, "power_bi", ROUND ( CALCULATE ( [Hazard Share %] * 100, dim_country[country_key] = "DE", dim_hazard[hazard_key] = "meteorological" ), 4 ) ),
+    ROW ( "check", "K9 EL 2023 cat burden %", "doc1", 23.1, "power_bi", ROUND ( CALCULATE ( [Cat Burden %] * 100, dim_country[country_key] = "EL", dim_date[year] = 2023 ), 4 ) ),
+    ROW ( "check", "K10 CZ 2024 cat loss to own funds %", "doc1", 15.3, "power_bi", ROUND ( CALCULATE ( [Cat Loss to Own Funds %] * 100, dim_country[country_key] = "CZ", dim_date[year] = 2024 ), 4 ) ),
+    ROW ( "check", "K11 NL 2024 penetration %", "doc1", 6.86, "power_bi", ROUND ( CALCULATE ( [Penetration %] * 100, dim_country[country_key] = "NL", dim_date[year] = 2024 ), 4 ) ),
+    ROW ( "check", "K12 NL 2024 density (EUR)", "doc1", 4265, "power_bi", ROUND ( CALCULATE ( [Density (EUR)], dim_country[country_key] = "NL", dim_date[year] = 2024 ), 4 ) ),
+    ROW ( "check", "K13 DE 2026 Q2 SCR ratio", "doc1", 3.0387, "power_bi", ROUND ( CALCULATE ( [SCR Ratio], dim_country[country_key] = "DE", dim_date[date_key] = 20260630 ), 4 ) ),
+    ROW ( "check", "K14 DE 2020 Q1 SCR ratio change", "doc1", -0.34, "power_bi", ROUND ( CALCULATE ( [SCR Ratio QoQ], dim_country[country_key] = "DE", dim_date[date_key] = 20200331 ), 4 ) ),
+    ROW ( "check", "K15 DE 2026 Q2 SCR spread P90-P10", "doc1", 3.71, "power_bi", ROUND ( CALCULATE ( [SCR Spread P90-P10], dim_country[country_key] = "DE", dim_date[date_key] = 20260630 ), 4 ) ),
+    ROW ( "check", "K16 DE 2026 Q2 tier 1 share %", "doc1", 94.6, "power_bi", ROUND ( CALCULATE ( [Tier 1 Share %] * 100, dim_country[country_key] = "DE", dim_date[date_key] = 20260630 ), 4 ) ),
+    ROW ( "check", "K17 DE 2026 Q2 MCR ratio (published)", "doc1", 8.8, "power_bi", ROUND ( CALCULATE ( [MCR Ratio Published], dim_country[country_key] = "DE", dim_date[date_key] = 20260630 ), 4 ) ),
+    ROW ( "check", "K18 DE 2026 H1 combined ratio (YTD)", "doc1", 0.915, "power_bi", ROUND ( CALCULATE ( [Net Combined Ratio YTD], dim_country[country_key] = "DE", dim_date[date_key] = 20260630 ), 4 ) ),
+    ROW ( "check", "K19 2026-10-31 EUR RFR 10y %", "doc1", 3.348, "power_bi", ROUND ( CALCULATE ( [EUR RFR 10y %] * 100, dim_date[date_key] = 20261031 ), 4 ) ),
+    ROW ( "check", "K20 2026-10-31 RFR minus ECB AAA (bp)", "doc1", -7.4, "power_bi", ROUND ( CALCULATE ( [RFR minus ECB AAA 10y (bp)], dim_date[date_key] = 20261031 ), 4 ) )
+)

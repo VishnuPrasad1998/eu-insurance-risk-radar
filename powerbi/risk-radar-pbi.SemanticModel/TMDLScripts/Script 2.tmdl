@@ -1,0 +1,413 @@
+createOrReplace
+
+	ref table _Measures
+
+		/// K1 · CATDAT total climate loss, million EUR, 2024 prices
+		measure 'Total Loss (m EUR)' = SUM ( fact_climate_loss[total_loss_meur] )
+			formatString: #,0
+			displayFolder: Q1 Climate
+
+		/// K2 · insured part of K1
+		measure 'Insured Loss (m EUR)' = SUM ( fact_climate_loss[insured_loss_meur] )
+			formatString: #,0
+			displayFolder: Q1 Climate
+
+		/// K1 - K2
+		measure 'Uninsured Loss (m EUR)' = [Total Loss (m EUR)] - [Insured Loss (m EUR)]
+			formatString: #,0
+			displayFolder: Q1 Climate
+
+		/// K3 · ratio of sums: uninsured / total (blank when total is 0)
+		measure 'Protection Gap %' = DIVIDE ( [Uninsured Loss (m EUR)], [Total Loss (m EUR)] )
+			formatString: 0.0%
+			displayFolder: Q1 Climate
+
+		/// K5 · insured / total, ratio of sums (use with a year range)
+		measure 'Insured Share %' = DIVIDE ( [Insured Loss (m EUR)], [Total Loss (m EUR)] )
+			formatString: 0.0%
+			displayFolder: Q1 Climate
+
+		/// K4 · K3 over the 10 years ending in the last loss year in context; blank if fewer than 10 years
+		measure 'Protection Gap 10y %' =
+				VAR y = INT ( CALCULATE ( MAX ( fact_climate_loss[date_key] ) ) / 10000 )
+				VAR yrs =
+				    CALCULATE (
+				        DISTINCTCOUNT ( fact_climate_loss[date_key] ),
+				        REMOVEFILTERS ( dim_date ),
+				        dim_date[year] >= y - 9,
+				        dim_date[year] <= y
+				    )
+				VAR gap =
+				    CALCULATE (
+				        [Protection Gap %],
+				        REMOVEFILTERS ( dim_date ),
+				        dim_date[year] >= y - 9,
+				        dim_date[year] <= y
+				    )
+				RETURN
+				    IF ( yrs = 10, gap )
+			formatString: 0.0%
+			displayFolder: Q1 Climate
+
+		/// K6 · ratio of sums over country-years that have both losses and population
+		measure 'Uninsured Loss per Capita (EUR)' =
+				VAR t =
+				    ADDCOLUMNS (
+				        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+				        "@num", [Uninsured Loss (m EUR)] * 1000000,
+				        "@den", [Population]
+				    )
+				VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+				RETURN
+				    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+			formatString: #,0.0
+			displayFolder: Q1 Climate
+
+		/// K7 · losses converted to current prices with the GDP deflator first (price_factor_to_current)
+		measure 'Uninsured Loss % GDP' =
+				VAR t =
+				    ADDCOLUMNS (
+				        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+				        "@num", [Uninsured Loss (m EUR)] * DIVIDE ( [GDP Deflator], CALCULATE ( [GDP Deflator], dim_date[year] = 2024 ) ),
+				        "@den", [GDP (m EUR)]
+				    )
+				VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+				RETURN
+				    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+			formatString: 0.000%
+			displayFolder: Q1 Climate
+
+		/// K8 · share of the country's 1980-2024 losses per hazard
+		measure 'Hazard Share %' =
+				DIVIDE (
+				    SUM ( fact_climate_loss_hazard[total_loss_meur] ),
+				    CALCULATE ( SUM ( fact_climate_loss_hazard[total_loss_meur] ), REMOVEFILTERS ( dim_hazard ) )
+				)
+			formatString: 0.0%
+			displayFolder: Q1 Climate
+
+		/// S.05.01 R0300, non-life, Q4 year-to-date = full year
+		measure 'NL Net Earned Premium FY (m EUR)' = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0300", dim_date[is_year_end] = TRUE () )
+			formatString: #,0
+			displayFolder: Q2 Market burden
+
+		/// S.05.01 R0110, non-life, Q4 year-to-date
+		measure 'NL Direct GWP FY (m EUR)' = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0110", dim_date[is_year_end] = TRUE () )
+			formatString: #,0
+			displayFolder: Q2 Market burden
+
+		/// S.05.01 R0400, Q4 year-to-date
+		measure 'NL Net Claims FY (m EUR)' = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0400", dim_date[is_year_end] = TRUE () )
+			formatString: #,0
+			displayFolder: Q2 Market burden
+
+		/// S.05.01 R0550, Q4 year-to-date
+		measure 'NL Expenses FY (m EUR)' = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0550", dim_date[is_year_end] = TRUE () )
+			formatString: #,0
+			displayFolder: Q2 Market burden
+
+		/// R0540 summed over undertaking types (the 'all' rows carry no amounts), at year end
+		measure 'Eligible Own Funds Q4 (m EUR)' = CALCULATE ( SUM ( fact_solvency[eligible_own_funds_scr_meur] ), dim_date[is_year_end] = TRUE () )
+			formatString: #,0
+			displayFolder: Q2 Market burden
+
+		/// K9 · insured climate loss / non-life net earned premium (Doc 1 definition, 2024-price losses)
+		measure 'Cat Burden %' =
+				VAR t =
+				    ADDCOLUMNS (
+				        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+				        "@num", [Insured Loss (m EUR)],
+				        "@den", [NL Net Earned Premium FY (m EUR)]
+				    )
+				VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+				RETURN
+				    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+			formatString: 0.0%
+			displayFolder: Q2 Market burden
+
+		/// K10 · insured climate loss / Q4 eligible own funds of all local insurers
+		measure 'Cat Loss to Own Funds %' =
+				VAR t =
+				    ADDCOLUMNS (
+				        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+				        "@num", [Insured Loss (m EUR)],
+				        "@den", [Eligible Own Funds Q4 (m EUR)]
+				    )
+				VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+				RETURN
+				    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+			formatString: 0.0%
+			displayFolder: Q2 Market burden
+
+		/// K11 · direct non-life GWP / GDP
+		measure 'Penetration %' =
+				VAR t =
+				    ADDCOLUMNS (
+				        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+				        "@num", [NL Direct GWP FY (m EUR)],
+				        "@den", [GDP (m EUR)]
+				    )
+				VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+				RETURN
+				    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+			formatString: 0.00%
+			displayFolder: Q2 Market burden
+
+		/// K12 · direct non-life GWP per inhabitant
+		measure 'Density (EUR)' =
+				VAR t =
+				    ADDCOLUMNS (
+				        SUMMARIZE ( fact_climate_loss, dim_country[country_key], dim_date[year] ),
+				        "@num", [NL Direct GWP FY (m EUR)] * 1000000,
+				        "@den", [Population]
+				    )
+				VAR p = FILTER ( t, NOT ISBLANK ( [@num] ) && NOT ISBLANK ( [@den] ) )
+				RETURN
+				    DIVIDE ( SUMX ( p, [@num] ), SUMX ( p, [@den] ) )
+			formatString: #,0
+			displayFolder: Q2 Market burden
+
+		/// K18 full year · net claims / net earned premium
+		measure 'Net Loss Ratio FY' = DIVIDE ( [NL Net Claims FY (m EUR)], [NL Net Earned Premium FY (m EUR)] )
+			formatString: 0.0%
+			displayFolder: Q2 Market burden
+
+		/// K18 full year · expenses / net earned premium
+		measure 'Net Expense Ratio FY' = DIVIDE ( [NL Expenses FY (m EUR)], [NL Net Earned Premium FY (m EUR)] )
+			formatString: 0.0%
+			displayFolder: Q2 Market burden
+
+		/// K18 full year · (claims + expenses) / net earned premium
+		measure 'Net Combined Ratio FY' =
+				VAR c = [NL Net Claims FY (m EUR)]
+				VAR x = [NL Expenses FY (m EUR)]
+				RETURN
+				    IF ( NOT ISBLANK ( c ) && NOT ISBLANK ( x ), DIVIDE ( c + x, [NL Net Earned Premium FY (m EUR)] ) )
+			formatString: 0.0%
+			displayFolder: Q2 Market burden
+
+		/// Last quarter end in context that has SCR amounts
+		measure 'Solvency Date Key' = CALCULATE ( MAX ( fact_solvency[date_key] ), NOT ISBLANK ( fact_solvency[scr_meur] ) )
+			formatString: 0
+			displayFolder: Helpers
+			isHidden
+
+		/// Last quarter end in context with a published SCR ratio
+		measure 'Published Date Key' = CALCULATE ( MAX ( fact_solvency[date_key] ), NOT ISBLANK ( fact_solvency[scr_ratio_published] ) )
+			formatString: 0
+			displayFolder: Helpers
+			isHidden
+
+		/// Last quarter end in context with underwriting data
+		measure 'UW Date Key' = CALCULATE ( MAX ( fact_underwriting[date_key] ), fact_underwriting[item_key] = "S.05.01|R0300" )
+			formatString: 0
+			displayFolder: Helpers
+			isHidden
+
+		/// K13 · eligible own funds / SCR, ratio of sums over undertaking types, at the last quarter in context
+		measure 'SCR Ratio' =
+				VAR d = [Solvency Date Key]
+				RETURN
+				    CALCULATE (
+				        DIVIDE ( SUM ( fact_solvency[eligible_own_funds_scr_meur] ), SUM ( fact_solvency[scr_meur] ) ),
+				        fact_solvency[date_key] = d
+				    )
+			formatString: 0.00
+			displayFolder: Q3 Solvency
+
+		/// K16 · (Tier 1 unrestricted + restricted) / eligible own funds, last quarter in context
+		measure 'Tier 1 Share %' =
+				VAR d = [Solvency Date Key]
+				RETURN
+				    CALCULATE (
+				        DIVIDE (
+				            SUM ( fact_solvency[eof_tier1_unrestricted_meur] ) + SUM ( fact_solvency[eof_tier1_restricted_meur] ),
+				            SUM ( fact_solvency[eligible_own_funds_scr_meur] )
+				        ),
+				        fact_solvency[date_key] = d
+				    )
+			formatString: 0.0%
+			displayFolder: Q3 Solvency
+
+		/// K17 recomputed · eligible own funds for MCR / MCR, last quarter in context
+		measure 'MCR Ratio' =
+				VAR d = [Solvency Date Key]
+				RETURN
+				    CALCULATE (
+				        DIVIDE ( SUM ( fact_solvency[eligible_own_funds_mcr_meur] ), SUM ( fact_solvency[mcr_meur] ) ),
+				        fact_solvency[date_key] = d
+				    )
+			formatString: 0.00
+			displayFolder: Q3 Solvency
+
+		/// Published SCR ratio (R0620, All undertaking types); one country only, last quarter in context
+		measure 'SCR Ratio Published' =
+				VAR d = [Published Date Key]
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ),
+				        CALCULATE ( MAX ( fact_solvency[scr_ratio_published] ), fact_solvency[date_key] = d )
+				    )
+			formatString: 0.00
+			displayFolder: Q3 Solvency
+
+		/// K17 · published MCR ratio (R0640); one country only
+		measure 'MCR Ratio Published' =
+				VAR d = [Published Date Key]
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ),
+				        CALCULATE ( MAX ( fact_solvency[mcr_ratio_published] ), fact_solvency[date_key] = d )
+				    )
+			formatString: 0.00
+			displayFolder: Q3 Solvency
+
+		/// K15 · published P90 - P10 of SCR ratios across insurers; one country only (percentiles cannot be aggregated)
+		measure 'SCR Spread P90-P10' =
+				VAR d = [Published Date Key]
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ),
+				        CALCULATE (
+				            MAX ( fact_solvency[scr_ratio_p90] ) - MAX ( fact_solvency[scr_ratio_p10] ),
+				            fact_solvency[date_key] = d
+				        )
+				    )
+			formatString: 0.00
+			displayFolder: Q3 Solvency
+
+		/// K14 · published SCR ratio minus the previous quarter's; blank if that quarter is missing
+		measure 'SCR Ratio QoQ' =
+				VAR d = [Published Date Key]
+				RETURN
+				    IF (
+				        HASONEVALUE ( dim_country[country_key] ) && NOT ISBLANK ( d ),
+				        VAR prevEnd = EOMONTH ( DATE ( INT ( d / 10000 ), INT ( MOD ( d, 10000 ) / 100 ), 1 ), -3 )
+				        VAR p = YEAR ( prevEnd ) * 10000 + MONTH ( prevEnd ) * 100 + DAY ( prevEnd )
+				        VAR cur = CALCULATE ( MAX ( fact_solvency[scr_ratio_published] ), fact_solvency[date_key] = d )
+				        VAR prev = CALCULATE ( MAX ( fact_solvency[scr_ratio_published] ), REMOVEFILTERS ( dim_date ), fact_solvency[date_key] = p )
+				        RETURN
+				            IF ( NOT ISBLANK ( prev ), cur - prev )
+				    )
+			formatString: +0.00;-0.00;0.00
+			displayFolder: Q3 Solvency
+
+		/// K18 year to date · net claims / net earned premium, last quarter in context
+		measure 'Net Loss Ratio YTD' =
+				VAR d = [UW Date Key]
+				VAR e = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0300", fact_underwriting[date_key] = d )
+				VAR c = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0400", fact_underwriting[date_key] = d )
+				VAR x = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0550", fact_underwriting[date_key] = d )
+				RETURN
+				    DIVIDE ( c, e )
+			formatString: 0.0%
+			displayFolder: Q3 Solvency
+
+		/// K18 year to date · expenses / net earned premium
+		measure 'Net Expense Ratio YTD' =
+				VAR d = [UW Date Key]
+				VAR e = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0300", fact_underwriting[date_key] = d )
+				VAR c = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0400", fact_underwriting[date_key] = d )
+				VAR x = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0550", fact_underwriting[date_key] = d )
+				RETURN
+				    DIVIDE ( x, e )
+			formatString: 0.0%
+			displayFolder: Q3 Solvency
+
+		/// K18 year to date · (claims + expenses) / net earned premium
+		measure 'Net Combined Ratio YTD' =
+				VAR d = [UW Date Key]
+				VAR e = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0300", fact_underwriting[date_key] = d )
+				VAR c = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0400", fact_underwriting[date_key] = d )
+				VAR x = CALCULATE ( SUM ( fact_underwriting[value_ytd_meur] ), fact_underwriting[item_key] = "S.05.01|R0550", fact_underwriting[date_key] = d )
+				RETURN
+				    IF ( NOT ISBLANK ( c ) && NOT ISBLANK ( x ), DIVIDE ( c + x, e ) )
+			formatString: 0.0%
+			displayFolder: Q3 Solvency
+
+		/// Last month end in context in kpi_rates_month
+		measure 'Rates Date Key' = MAX ( kpi_rates_month[date_key] )
+			formatString: 0
+			displayFolder: Helpers
+			isHidden
+
+		/// K19 · EIOPA euro risk-free 10y basic spot rate, last month in context
+		measure 'EUR RFR 10y %' =
+				VAR d = [Rates Date Key]
+				RETURN
+				    CALCULATE ( MAX ( kpi_rates_month[eur_rfr_10y_pct] ), kpi_rates_month[date_key] = d ) / 100
+			formatString: 0.000%
+			displayFolder: Rates
+
+		/// K19 · 20y minus 2y spot, basis points
+		measure 'EUR RFR Slope 20y-2y (bp)' =
+				VAR d = [Rates Date Key]
+				RETURN
+				    CALCULATE ( MAX ( kpi_rates_month[eur_rfr_slope_20y_2y_bp] ), kpi_rates_month[date_key] = d )
+			formatString: 0.0
+			displayFolder: Rates
+
+		/// K19 · EIOPA volatility adjustment, basis points
+		measure 'Volatility Adjustment (bp)' =
+				VAR d = [Rates Date Key]
+				RETURN
+				    CALCULATE ( MAX ( kpi_rates_month[va_bp] ), kpi_rates_month[date_key] = d )
+			formatString: 0
+			displayFolder: Rates
+
+		/// ECB AAA 10y yield converted to annual compounding: exp(r) - 1
+		measure 'ECB AAA 10y % (annual)' =
+				VAR d = [Rates Date Key]
+				RETURN
+				    CALCULATE ( MAX ( kpi_rates_month[ecb_aaa_10y_annual_pct] ), kpi_rates_month[date_key] = d ) / 100
+			formatString: 0.000%
+			displayFolder: Rates
+
+		/// K20 · EIOPA 10y risk-free minus ECB AAA 10y (annual), basis points
+		measure 'RFR minus ECB AAA 10y (bp)' =
+				VAR d = [Rates Date Key]
+				RETURN
+				    CALCULATE ( MAX ( kpi_rates_month[rfr_minus_ecb_aaa_10y_bp] ), kpi_rates_month[date_key] = d )
+			formatString: +0.0;-0.0;0.0
+			displayFolder: Rates
+
+		/// Distinct document pages where a theme was found (2-of-3 vote)
+		measure 'Theme Pages' = COUNTROWS ( SUMMARIZE ( fact_risk_theme, fact_risk_theme[doc_id], fact_risk_theme[page_no] ) )
+			formatString: #,0
+			displayFolder: Risk themes
+
+		/// Rows of fact_risk_theme: page x theme x country
+		measure 'Theme Rows' = COUNTROWS ( fact_risk_theme )
+			formatString: #,0
+			displayFolder: Risk themes
+
+		/// Pages where the voted severity is high
+		measure 'High Severity Pages' = CALCULATE ( [Theme Pages], fact_risk_theme[severity] = "high" )
+			formatString: #,0
+			displayFolder: Risk themes
+
+		/// Average number of models that agreed (2 or 3)
+		measure 'Avg Votes' = AVERAGE ( fact_risk_theme[votes] )
+			formatString: 0.00
+			displayFolder: Risk themes
+
+		/// Distinct countries named for a theme (EEA = none named, excluded)
+		measure 'Countries Named' = CALCULATE ( DISTINCTCOUNT ( fact_risk_theme[country_key] ), fact_risk_theme[country_key] <> "EEA" )
+			formatString: 0
+			displayFolder: Risk themes
+
+		/// fact_macro population (Eurostat)
+		measure 'Population' = SUM ( fact_macro[population] )
+			formatString: #,0
+			displayFolder: Helpers
+
+		/// fact_macro GDP, current prices
+		measure 'GDP (m EUR)' = SUM ( fact_macro[gdp_meur] )
+			formatString: #,0
+			displayFolder: Helpers
+
+		/// fact_macro GDP deflator (index)
+		measure 'GDP Deflator' = SUM ( fact_macro[gdp_deflator] )
+			formatString: 0.00
+			displayFolder: Helpers
+			isHidden

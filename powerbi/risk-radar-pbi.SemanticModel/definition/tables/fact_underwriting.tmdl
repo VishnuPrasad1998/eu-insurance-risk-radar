@@ -1,0 +1,67 @@
+table fact_underwriting
+	lineageTag: 437332fb-d7e2-4552-b142-6773e1eeb7bb
+
+	column country_key
+		dataType: string
+		lineageTag: 31fa77eb-0849-447f-92d4-f2aa43d34701
+		summarizeBy: none
+		sourceColumn: country_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		formatString: 0
+		lineageTag: be22d0f8-4d9b-48ec-a0f7-4f25aaecfe9f
+		summarizeBy: sum
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column item_key
+		dataType: string
+		lineageTag: c38922e2-bf2b-403a-a67d-cd702313bf47
+		summarizeBy: none
+		sourceColumn: item_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column value_ytd_meur
+		dataType: double
+		lineageTag: de0c14f0-5f02-4dfe-aa3a-d3c5d792bb8d
+		summarizeBy: sum
+		sourceColumn: value_ytd_meur
+
+		annotation SummarizationSetBy = Automatic
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column value_quarter_meur
+		dataType: double
+		lineageTag: 5a1f30a8-2892-40ae-9a09-82b6e55157ad
+		summarizeBy: none
+		sourceColumn: value_quarter_meur
+
+		annotation SummarizationSetBy = User
+
+		annotation PBI_FormatHint = {"isGeneralNumber":true}
+
+	column n_submissions
+		dataType: int64
+		formatString: 0
+		lineageTag: 23435bab-1749-4bfe-84ee-a8c1d14460a6
+		summarizeBy: none
+		sourceColumn: n_submissions
+
+		annotation SummarizationSetBy = User
+
+	partition fact_underwriting = m
+		mode: import
+		source =
+				let
+				    Source = GetGold("fact_underwriting")
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+
