@@ -9,6 +9,15 @@
         "page": "2.3.1"
       },
       "type": "SharedResources"
+    },
+    "customTheme": {
+      "name": "EU_Risk_Radar29961813726892106.json",
+      "reportVersionAtImport": {
+        "visual": "2.15.0",
+        "report": "3.4.0",
+        "page": "2.3.1"
+      },
+      "type": "RegisteredResources"
     }
   },
   "objects": {
@@ -37,6 +46,42 @@
           "type": "BaseTheme"
         }
       ]
+    },
+    {
+      "name": "RegisteredResources",
+      "type": "RegisteredResources",
+      "items": [
+        {
+          "name": "bg_Q1_Climate_gap8934003607144746.png",
+          "path": "bg_Q1_Climate_gap8934003607144746.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_Q2_Cat_burden8618513948246774.png",
+          "path": "bg_Q2_Cat_burden8618513948246774.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_Q3_Solvency051512115284574334.png",
+          "path": "bg_Q3_Solvency051512115284574334.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_Rates22714537887950892.png",
+          "path": "bg_Rates22714537887950892.png",
+          "type": "Image"
+        },
+        {
+          "name": "bg_Risk_themes6077148590357905.png",
+          "path": "bg_Risk_themes6077148590357905.png",
+          "type": "Image"
+        },
+        {
+          "name": "EU_Risk_Radar29961813726892106.json",
+          "path": "EU_Risk_Radar29961813726892106.json",
+          "type": "CustomTheme"
+        }
+      ]
     }
   ],
   "settings": {
@@ -46,6 +91,7 @@
     "allowChangeFilterTypes": true,
     "useEnhancedTooltips": true,
     "useDefaultAggregateDisplayName": true,
+    "queryLimitOption": "None",
     "customMemoryLimit": "1048576",
     "customTimeoutLimit": "225"
   },

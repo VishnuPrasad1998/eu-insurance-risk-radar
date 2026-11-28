@@ -27,7 +27,8 @@
                 }
               },
               "queryRef": "dim_document.title",
-              "nativeQueryRef": "title"
+              "nativeQueryRef": "Title",
+              "displayName": "Title"
             },
             {
               "field": {
@@ -41,7 +42,8 @@
                 }
               },
               "queryRef": "fact_risk_theme.page_no",
-              "nativeQueryRef": "page_no"
+              "nativeQueryRef": "Page No.",
+              "displayName": "Page No."
             },
             {
               "field": {
@@ -55,7 +57,8 @@
                 }
               },
               "queryRef": "dim_risk_theme.theme_label",
-              "nativeQueryRef": "theme_label"
+              "nativeQueryRef": "Theme Label",
+              "displayName": "Theme Label"
             },
             {
               "field": {
@@ -83,7 +86,8 @@
                 }
               },
               "queryRef": "fact_risk_theme.severity",
-              "nativeQueryRef": "severity"
+              "nativeQueryRef": "Severity",
+              "displayName": "Severity"
             },
             {
               "field": {
@@ -97,7 +101,8 @@
                 }
               },
               "queryRef": "fact_risk_theme.votes",
-              "nativeQueryRef": "votes"
+              "nativeQueryRef": "Votes",
+              "displayName": "Votes"
             },
             {
               "field": {
@@ -111,7 +116,8 @@
                 }
               },
               "queryRef": "fact_risk_theme.evidence",
-              "nativeQueryRef": "evidence"
+              "nativeQueryRef": "Evidence",
+              "displayName": "Evidence"
             }
           ]
         }

@@ -46,8 +46,9 @@
                 }
               },
               "queryRef": "dim_risk_theme.theme_label",
-              "nativeQueryRef": "theme_label",
-              "active": true
+              "nativeQueryRef": "Themes",
+              "active": true,
+              "displayName": "Themes"
             }
           ]
         },

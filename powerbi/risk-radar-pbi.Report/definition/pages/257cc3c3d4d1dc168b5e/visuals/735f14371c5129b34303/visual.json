@@ -391,5 +391,37 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "513b3bda676c59275aa9",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_hazard"
+              }
+            },
+            "Property": "hazard_label"
+          }
+        },
+        "type": "Categorical"
+      },
+      {
+        "name": "55ec46f1d210e9512bc2",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Hazard Share %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }

@@ -436,5 +436,65 @@
       ]
     },
     "drillFilterOtherVisuals": true
+  },
+  "filterConfig": {
+    "filters": [
+      {
+        "name": "6a117a6eff472d394b68",
+        "field": {
+          "Column": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "dim_date"
+              }
+            },
+            "Property": "year"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "0d63707b3858724a204d",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Insured Loss (m EUR)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "15bba59ff623da716b0f",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Uninsured Loss (m EUR)"
+          }
+        },
+        "type": "Advanced"
+      },
+      {
+        "name": "74f4ac25a411a07873ee",
+        "field": {
+          "Measure": {
+            "Expression": {
+              "SourceRef": {
+                "Entity": "_Measures"
+              }
+            },
+            "Property": "Protection Gap 10y %"
+          }
+        },
+        "type": "Advanced"
+      }
+    ]
   }
 }
