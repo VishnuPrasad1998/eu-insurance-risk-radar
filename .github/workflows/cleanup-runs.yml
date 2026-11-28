@@ -1,0 +1,32 @@
+name: cleanup-runs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+jobs:
+  delete-old-runs:
+    name: delete all earlier workflow runs
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete every run except this one
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SELF: ${{ github.run_id }}
+        run: |
+          set -euo pipefail
+          gh api --paginate "repos/$REPO/actions/runs?per_page=100" --jq '.workflow_runs[].id' > /tmp/ids.txt
+          echo "runs found: $(wc -l < /tmp/ids.txt)"
+          deleted=0; skipped=0
+          while read -r id; do
+            [ "$id" = "$SELF" ] && continue
+            if gh api -X DELETE "repos/$REPO/actions/runs/$id" > /dev/null 2>&1; then
+              deleted=$((deleted + 1))
+            else
+              skipped=$((skipped + 1))
+            fi
+          done < /tmp/ids.txt
+          echo "deleted: $deleted   skipped (still running): $skipped"
