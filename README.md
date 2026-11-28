@@ -101,7 +101,7 @@ Notebook 50 checks that its output matches the notebook version exactly (same ro
 
 ## Power BI report
 
-The project lives in [`powerbi/`](powerbi/README.md) as a Power BI Project (TMDL model, PBIR report).
+The project lives in [`powerbi/`](powerbi/) as a Power BI Project (TMDL model, PBIR report).
 
 The model has:
 
@@ -161,7 +161,8 @@ You need an Azure subscription, an Azure Databricks workspace with Unity Catalog
    - variables: `SPARK_VERSION`
    - secrets: `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET`, `STORAGE_ACCOUNT`, `STORAGE_CREDENTIAL`, `OWNER_USER`
 5. Merge to `master` (or run `databricks bundle deploy -t prod` yourself), then run the job `rr-pipeline` once.
-6. To schedule it, give ADF's managed identity *Contributor* on the Databricks workspace (this makes it a workspace admin). Add an Azure Databricks linked service that uses the managed identity, then build `pl_daily_riskradar` (Execute Pipeline → Databricks Job) with a daily schedule trigger.
+6. Open `powerbi/risk-radar-pbi.pbip` in Power BI Desktop. Under **Transform data → Edit parameters**, set `DatabricksHost` (workspace hostname, no `https://`) and `DatabricksHttpPath` (from the cluster's JDBC/ODBC tab). Sign in with Microsoft Entra ID and refresh.
+7. To schedule it, give ADF's managed identity *Contributor* on the Databricks workspace (this makes it a workspace admin). Add an Azure Databricks linked service that uses the managed identity, then build `pl_daily_riskradar` (Execute Pipeline → Databricks Job) with a daily schedule trigger.
 
 Run the tests locally with:
 
