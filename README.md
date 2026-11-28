@@ -54,6 +54,9 @@ All of it is public. No data files are stored in this repo.
 
 **Orchestration.** `pl_daily_riskradar` runs at 11:30 (Berlin) on a schedule trigger. It calls the ingestion pipeline, waits for it, and only then starts the Databricks job through a Databricks Job activity. ADF signs in to Databricks with its managed identity, so there's no token to rotate. The job's own schedule is paused in the bundle, so ADF is the only thing that starts it. An Azure Monitor alert sends an email when a pipeline run fails.
 
+![ADF daily run](docs/img/pipeline/adf.jpg)
+*`pl_daily_riskradar`: ingestion runs first; the Databricks job starts only once it has succeeded.*
+
 **Bronze → silver → gold (Databricks).** One job with 19 tasks:
 
 - `00_setup_catalog` creates the schemas, volumes and external locations (idempotent).
@@ -62,6 +65,9 @@ All of it is public. No data files are stored in this repo.
 - `30–32` gold: dimensions, facts, then KPI tables.
 - `40, 41, 43` GenAI: chunks, embeddings, themes.
 - `lakeflow_ecb` + `50_lakeflow_reconcile`: the Lakeflow pipeline and a check that it matches the notebook version.
+
+![rr-pipeline job run](docs/img/pipeline/rr-pipeline-run.jpg)
+*One run of `rr-pipeline`: setup, bronze, silver, gold, GenAI and Lakeflow tasks, with their dependencies.*
 
 The notebooks are thin. The logic lives in `src/riskradar/` as plain Python modules, which keeps it testable. Every layer runs data quality checks (primary keys, foreign keys, value ranges, reconciliations against published totals) and fails loudly when one breaks. Writes are `MERGE`s, so reruns don't duplicate anything.
 
@@ -89,6 +95,9 @@ The result is `gold.fact_risk_theme`: 244 rows (page × theme × country) across
 - `AUTO CDC` for SCD type 1 and type 2 tables.
 
 Notebook 50 checks that its output matches the notebook version exactly (same row count, no differing rows).
+
+![Lakeflow pipeline](docs/img/pipeline/rr-lakeflow-ecb.jpg)
+*`rr-lakeflow-ecb`: Auto Loader feeds two bronze streaming tables, a typed view feeds the SCD1 and SCD2 tables, and a materialized view aggregates by month.*
 
 ## Power BI report
 
