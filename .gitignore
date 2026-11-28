@@ -25,3 +25,7 @@ data/
 **/.pbi/localSettings.json
 **/.pbi/cache.abf
 *.pbix
+
+# Python bytecode
+__pycache__/
+*.pyc
