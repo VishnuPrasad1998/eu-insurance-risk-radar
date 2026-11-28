@@ -90,7 +90,7 @@ Notebook 50 checks that its output matches the notebook version exactly (same ro
 
 ## Power BI report
 
-The project lives in [`powerbi/`](powerbi/README.md) as a Power BI Project (TMDL model, PBIR report).
+The project lives in [`powerbi/`](powerbi/) as a Power BI Project (TMDL model, PBIR report).
 
 The model has:
 
@@ -145,7 +145,7 @@ You need an Azure subscription, an Azure Databricks workspace with Unity Catalog
    - variables: `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`, `STORAGE_ACCOUNT`, `STORAGE_CREDENTIAL`, `SPARK_VERSION`
    - secrets: `OWNER_USER`, `DATABRICKS_CLIENT_SECRET`
 5. Merge to `master` (or run `databricks bundle deploy -t prod` yourself), then run the job `rr-pipeline`.
-6. For the report, follow [`powerbi/README.md`](powerbi/README.md).
+6. Open `powerbi/risk-radar-pbi.pbip` in Power BI Desktop. Under **Transform data → Edit parameters**, set `DatabricksHost` (workspace hostname, no `https://`) and `DatabricksHttpPath` (from the cluster's JDBC/ODBC tab). Sign in with Microsoft Entra ID and refresh.
 
 Run the tests locally with:
 
