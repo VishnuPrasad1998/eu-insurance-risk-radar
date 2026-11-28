@@ -15,11 +15,11 @@ jobs:
     environment: prod
     env:
       DATABRICKS_AUTH_TYPE: oauth-m2m
-      DATABRICKS_HOST: ${{ vars.DATABRICKS_HOST }}
-      DATABRICKS_CLIENT_ID: ${{ vars.DATABRICKS_CLIENT_ID }}
+      DATABRICKS_HOST: ${{ secrets.DATABRICKS_HOST }}
+      DATABRICKS_CLIENT_ID: ${{ secrets.DATABRICKS_CLIENT_ID }}
       DATABRICKS_CLIENT_SECRET: ${{ secrets.DATABRICKS_CLIENT_SECRET }}
-      BUNDLE_VAR_storage_account: ${{ vars.STORAGE_ACCOUNT }}
-      BUNDLE_VAR_storage_credential: ${{ vars.STORAGE_CREDENTIAL }}
+      BUNDLE_VAR_storage_account: ${{ secrets.STORAGE_ACCOUNT }}
+      BUNDLE_VAR_storage_credential: ${{ secrets.STORAGE_CREDENTIAL }}
       BUNDLE_VAR_spark_version: ${{ vars.SPARK_VERSION }}
       BUNDLE_VAR_owner_user: ${{ secrets.OWNER_USER }}
     steps:
