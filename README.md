@@ -33,7 +33,7 @@ Azure Databricks (Unity Catalog, catalog risk_radar)
 Power BI  ── semantic model + 5 report pages
 ```
 
-The whole Databricks side is deployed as a Databricks Asset Bundle from GitHub Actions.
+ADF runs the whole chain once a day: ingestion first, then the Databricks job. The Databricks side is deployed as a Databricks Asset Bundle from GitHub Actions.
 
 ## Data sources
 
@@ -50,7 +50,9 @@ All of it is public. No data files are stored in this repo.
 
 ## How it works
 
-**Ingestion (ADF).** One pipeline, `pl_ingest_http_sources`, loops over a list of sources and copies each file into the landing container, using one generic HTTP linked service and binary datasets. ADF reaches the storage account with its managed identity. Each run lands in `<source>/ingest_date=YYYY-MM-DD/`.
+**Ingestion (ADF).** `pl_ingest_http_sources` loops over a list of sources and copies each file into the landing container, using one generic HTTP linked service and binary datasets. Each run lands in `<source>/ingest_date=YYYY-MM-DD/`. The EEA data only changes once a year, so it has its own copy of the pipeline, `pl_ingest_static_sources`, which I run by hand. ADF reaches the storage account with its managed identity.
+
+**Orchestration.** `pl_daily_riskradar` runs at 11:30 (Berlin) on a schedule trigger. It calls the ingestion pipeline, waits for it, and only then starts the Databricks job through a Databricks Job activity. ADF signs in to Databricks with its managed identity, so there's no token to rotate. The job's own schedule is paused in the bundle, so ADF is the only thing that starts it. An Azure Monitor alert sends an email when a pipeline run fails.
 
 **Bronze → silver → gold (Databricks).** One job with 19 tasks:
 
@@ -115,6 +117,8 @@ Two DAX test queries compare every KPI measure with the gold KPI tables row by r
 ```
 .github/workflows/  ci.yml: pytest + bundle validate on every PR
                     deploy.yml: bundle deploy on merge to master
+                    secret-scan.yml: gitleaks + identifier check over all commits
+                    cleanup-runs.yml: deletes old workflow runs (manual)
 conf/               env.example.json (template; real values stay local)
 src/riskradar/      Python modules: parsers, silver/gold builders, DQ checks, GenAI
 src/notebooks/      one thin notebook per job task
@@ -126,26 +130,29 @@ docs/img/powerbi/   report screenshots
 databricks.yml      bundle definition
 ```
 
+The ADF pipelines aren't in this repo. The factory isn't connected to Git, and I keep an ARM export of it locally.
+
 ## CI/CD and security
 
 - **Pull requests** run two checks, `test` (pytest) and `validate` (`databricks bundle validate`). A ruleset on `master` makes both required.
 - **Merging to `master`** deploys the bundle to the workspace. GitHub Actions logs in as a dedicated service principal using OAuth.
-- **No secrets or environment values in Git.** Locally they live in `conf/env.dev.json`, which is git-ignored. In CI they come from GitHub environment variables and secrets.
+- **No secrets or environment values in Git.** Locally they live in `conf/env.dev.json`, which is git-ignored. In CI they come from secrets on the GitHub environment `prod`. Only the Spark version is a plain variable, because variables show up unmasked in Actions logs.
+- **Secret scanning.** `secret-scan` runs gitleaks on every PR and push to `master`. It also searches every commit for a list of workspace and Azure identifiers that's kept in a GitHub secret, not in the repo. GitHub's own secret scanning and push protection are on as well.
 - **Data and caches stay out of Git.** Power BI's data cache and local settings are git-ignored. The committed Power BI connection parameters are placeholders.
-- **Storage access without keys.** ADF uses its managed identity. Databricks goes through an Access Connector and Unity Catalog external locations.
+- **Storage access without keys.** Shared key access is turned off on the storage account. ADF uses its managed identity. Databricks goes through an Access Connector and Unity Catalog external locations.
 
 ## Running it yourself
 
 You need an Azure subscription, an Azure Databricks workspace with Unity Catalog, a storage account and a GitHub repo.
 
 1. Create the storage account with containers `landing` and `lake`, and an ADF instance. Give ADF's managed identity *Storage Blob Data Contributor* on the account.
-2. Build `pl_ingest_http_sources` in ADF and run it once to fill `landing`.
+2. Build `pl_ingest_http_sources` and `pl_ingest_static_sources` in ADF and run both once to fill `landing`.
 3. In Databricks, create an Access Connector and a storage credential, then copy `conf/env.example.json` to `conf/env.dev.json` and fill in your values.
 4. Create a service principal for CI and add these to a GitHub environment called `prod`:
-   - variables: `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`, `STORAGE_ACCOUNT`, `STORAGE_CREDENTIAL`, `SPARK_VERSION`
-   - secrets: `OWNER_USER`, `DATABRICKS_CLIENT_SECRET`
-5. Merge to `master` (or run `databricks bundle deploy -t prod` yourself), then run the job `rr-pipeline`.
-6. For the report, follow [`powerbi/README.md`](powerbi/README.md).
+   - variables: `SPARK_VERSION`
+   - secrets: `DATABRICKS_HOST`, `DATABRICKS_CLIENT_ID`, `DATABRICKS_CLIENT_SECRET`, `STORAGE_ACCOUNT`, `STORAGE_CREDENTIAL`, `OWNER_USER`
+5. Merge to `master` (or run `databricks bundle deploy -t prod` yourself), then run the job `rr-pipeline` once.
+6. To schedule it, give ADF's managed identity *Contributor* on the Databricks workspace (this makes it a workspace admin). Add an Azure Databricks linked service that uses the managed identity, then build `pl_daily_riskradar` (Execute Pipeline → Databricks Job) with a daily schedule trigger.
 
 Run the tests locally with:
 
