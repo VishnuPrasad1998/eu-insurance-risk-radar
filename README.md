@@ -170,3 +170,12 @@ Run the tests locally with:
 pip install -r requirements-dev.txt
 pytest
 ```
+
+## Data sources and disclaimer
+
+- **EEA:** Economic losses from weather- and climate-related extremes (CATDAT). Source: European Environment Agency, CC BY 4.0.
+- **EIOPA:** Insurance statistics, risk-free interest rate term structures, Financial Stability Report. Source: EIOPA - European Insurance and Occupational Pensions Authority.
+- **ECB:** AAA euro area yield curve, HICP. Source: ECB statistics.
+- **Eurostat:** GDP, population, GDP deflator. Source: Eurostat.
+
+The data was downloaded from these public sources and transformed (cleaned, combined, recalculated) for this project. KPIs, ratios and converted rates are my own calculations and are not official statistics. This is a personal learning project. It is not affiliated with or endorsed by the EEA, EIOPA, ECB, Eurostat or any other EU body, and the publishers bear no responsibility for its content.
